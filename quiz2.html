@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO2 - Configure a Computer System Quiz</title>
+    <script src="jspdf.umd.min.js"></script>
+    <style>
+       /*
+  Color Palette:
+  - Light Pastel Green (60%): #E8F5E9
+  - Soft Leafy Green (30%): #81C784
+  - Natural Medium Green (10%): #4CAF50
+  - Dark Text: #424242
+*/
+
+/* Base styles for a modern, engaging quiz interface */
+body {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif; /* Using a modern font */
+    /* Changed background to light pastel green */
+    background: #E8F5E9;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.quiz-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15); /* Slightly stronger shadow */
+    overflow: hidden;
+}
+
+.quiz-header {
+    /* Changed gradient to soft leafy green */
+    background: linear-gradient(135deg, #81C784, #66BB6A);
+    color: white;
+    padding: 30px;
+    text-align: center;
+    position: relative; /* Added for back button and timer positioning */
+}
+
+.quiz-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+/* New CSS for student info */
+.student-info {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.student-info input {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    padding: 10px;
+    color: #333;
+    font-family: 'Inter', sans-serif;
+}
+.student-info input::placeholder {
+    color: #666;
+}
+
+
+/* New CSS for the Timer */
+#timer {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: default;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* CSS for the Back Button */
+.btn-back {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    background: rgba(255, 255, 255, 0.2); /* Semi-transparent white */
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+
+.quiz-content {
+    padding: 30px;
+}
+
+/* Question Card Styling */
+.question-card {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    /* Changed border to soft leafy green */
+    border-left: 5px solid #81C784;
+    display: none;
+    transition: all 0.3s ease;
+}
+
+.question-card.active {
+    display: block;
+    animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question-number {
+    /* Changed color to natural medium green */
+    color: #4CAF50;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.question-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    line-height: 1.5;
+}
+
+/* Option Styling */
+.option {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+
+.option:hover:not(.correct):not(.incorrect) {
+    /* Changed hover to green theme */
+    border-color: #81C784;
+    background: #F1F8E9;
+    transform: translateY(-1px);
+}
+
+.option.selected {
+    /* Changed selected to green theme */
+    border-color: #81C784;
+    background: #E8F5E9;
+    box-shadow: 0 4px 8px rgba(129, 199, 132, 0.3);
+}
+
+.option.correct {
+    border-color: #28a745;
+    background: #d4edda;
+}
+
+.option.incorrect {
+    border-color: #dc3545;
+    background: #f8d7da;
+}
+
+.option-letter {
+    /* Changed letter background to soft leafy green */
+    background: #81C784;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 15px;
+    font-size: 0.9rem;
+}
+
+.option.correct .option-letter {
+    background: #28a745;
+}
+
+.option.incorrect .option-letter {
+    background: #dc3545;
+}
+
+/* Explanation Styling */
+.explanation {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    display: none;
+}
+
+.explanation.show {
+    display: block;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.explanation h4 {
+    color: #856404;
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+}
+
+.explanation p {
+    color: #856404;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Navigation & Buttons */
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn {
+    /* Changed button to natural medium green */
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+}
+
+.btn:hover {
+    /* Darker green on hover */
+    background: #388E3C;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(76, 175, 80, 0.6);
+}
+
+.btn:disabled {
+    background: #adb5bd;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-submit {
+    background: #28a745;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.4);
+}
+
+.btn-submit:hover {
+    background: #218838;
+    box-shadow: 0 6px 10px rgba(40, 167, 69, 0.6);
+}
+
+/* Progress Bar */
+.progress-bar {
+    background: #e9ecef;
+    height: 8px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    /* Changed gradient to soft leafy green */
+    background: linear-gradient(90deg, #81C784, #66BB6A);
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+/* Completion Screen */
+.quiz-complete {
+    text-align: center;
+    padding: 40px;
+    display: none;
+}
+
+.quiz-complete.show {
+    display: block;
+}
+
+.score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    /* Changed gradient to soft leafy green */
+    background: linear-gradient(135deg, #81C784, #66BB6A);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 8px 15px rgba(102, 187, 106, 0.5);
+}
+
+.completion-message {
+    /* Changed to green theme */
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    color: #155724;
+    font-size: 0.95rem;
+}
+
+.topic-stats {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.topic-bar {
+    margin-bottom: 15px;
+}
+
+.topic-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.bar-container {
+    width: 100%;
+    background-color: #e0e0e0;
+    border-radius: 8px;
+    height: 24px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #81c784);
+    text-align: right;
+    line-height: 24px;
+    color: white;
+    font-weight: bold;
+    padding-right: 5px;
+    border-radius: 8px 0 0 8px;
+}
+
+/* --- Reflection Card Styles --- */
+#reflectionCard {
+    border-top: 2px solid #81C784;
+    border-left-color: #ff9800; /* Orange to stand out */
+    padding-top: 15px;
+    margin-top: 30px;
+}
+#reflectionCard h2 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+}
+#reflectionCard p {
+    color: #555;
+    margin-bottom: 20px;
+}
+#reflectionTextarea {
+    width: 100%;
+    min-height: 150px;
+    border-radius: 15px;
+    border: 2px solid #e9ecef;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+#reflectionTextarea:focus {
+    outline: none;
+    border-color: #81C784;
+    box-shadow: 0 0 0 4px rgba(129, 199, 132, 0.3);
+}
+
+/* --- Rubric Styles --- */
+.rubric-container {
+    background: #f1f8e9;
+    border-left: 4px solid #4CAF50;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    text-align: left;
+}
+.rubric-container h4 {
+    margin: 0 0 10px 0;
+    color: #388E3C;
+}
+.rubric-container ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin: 0;
+}
+.rubric-container li {
+    margin-bottom: 8px;
+    color: #424242;
+    font-size: 0.9rem;
+}
+.rubric-container li:last-child {
+    margin-bottom: 0;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+    .quiz-content {
+        padding: 20px;
+    }
+    .quiz-header {
+        padding-bottom: 15px;
+    }
+    .btn-back, #timer {
+        position: static;
+        display: block;
+        width: fit-content;
+        margin: 10px auto 0;
+    }
+    .navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    #questionCounter {
+        width: 100%;
+        text-align: center;
+        margin: 10px 0;
+    }
+}
+/* Styles for the modal overlay and content */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 20px;
+            background-color: #f0f4f8;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0s 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #6c757d;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: #ced4da;
+            color: #495057;
+        }
+
+        .modal-content h1 {
+            margin-top: 0;
+            color: #4CAF50;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        
+        .modal-content h3 {
+            color: #388E3C;
+            border-bottom: 2px solid #E8F5E9;
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+
+        .modal-content ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .modal-content li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            color: #424242;
+        }
+        
+        .modal-content strong {
+            color: #4CAF50;
+        }
+        
+        .modal-content p {
+            text-align: center;
+            font-style: italic;
+            color: #6c757d;
+        }
+
+        /* Styling for the button to close the modal and start the quiz */
+        #startQuizBtn {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 12px 25px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        #startQuizBtn:hover {
+            background: #388E3C;
+            transform: translateY(-2px);
+        }
+        
+    </style>
+</head>
+<body>
+     <!-- HTML for the Modal -->
+    <div class="modal-overlay" id="guideModal">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+            <h1>User Guide: Interactive Quiz Features</h1>
+
+            <h3>1. Getting Started: Entering Your Information</h3>
+            <ul>
+                <li><strong>Full Name:</strong> Please enter your full name here.</li>
+                <li><strong>Date:</strong> The current date is automatically selected, but you can change it if needed.</li>
+            </ul>
+
+            <h3>2. Taking the Quiz</h3>
+            <ul>
+                <li><strong>Answering Questions:</strong> Click on the option you believe is correct.</li>
+                <li><strong>Navigation:</strong> Use the "Next →" and "← Previous" buttons to move between questions.</li>
+                <li><strong>Progress Saving:</strong> Your answers and current question are saved automatically. If you refresh the page, you can continue where you left off.</li>
+                <li><strong>Timer:</strong> A countdown timer is located at the top-right. It starts on your first answer, and pauses if you leave the page.</li>
+            </ul>
+
+            <h3>3. Writing Your Reflection</h3>
+            <ul>
+                <li>On the final question, a reflection section with a guide will appear. Type your thoughts in the text area.</li>
+            </ul>
+
+            <h3>4. Submitting and Viewing Your Score</h3>
+            <ul>
+                <li>Once you're done, click the "Submit Quiz" button to see your score and a breakdown by topic.</li>
+            </ul>
+
+            <h3>5. Saving Your Results as a PDF</h3>
+            <ul>
+                <li>On the results screen, click <strong>"📄 Save Results as PDF"</strong> to download a report.</li>
+                <li><strong>Important:</strong> After saving the PDF, the quiz will automatically reset, clearing all your data for a fresh start.</li>
+            </ul>
+            
+            <h3>6. Reviewing and Retaking</h3>
+            <ul>
+                <li><strong>Review Answers:</strong> You can review correct answers and explanations after submitting.</li>
+            </ul>
+
+            <p>Good luck!</p>
+            <button id="startQuizBtn">Start Quiz</button>
+        </div>
+    </div>
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <!-- BACK BUTTON: Consistent link to lesson2.html -->
+            <button class="btn-back" onclick="window.location.href='lesson2.html'">← Back to Lesson 2</button>
+            <div id="timer">Time Left: 30:00</div>
+            <br><br>
+            <h1>🖥️ LO2 - Configuring a Computer System Quiz</h1>
+            <p>Test your knowledge on computer system configuration using Bloom's Taxonomy aligned questions</p>
+
+            <div class="student-info">
+                <input type="text" id="studentName" placeholder="Enter your full name">
+                <input type="date" id="quizDate">
+            </div>
+        </div>
+
+        <div class="quiz-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="question-card" id="reflectionCard" style="display: none;">
+                <h2>✍️ My Learning Reflection</h2>
+                <p>Take a moment to reflect on what you've learned from this lesson and the quiz.</p>
+                <div class="rubric-container">
+                    <h4>Reflection Guide</h4>
+                    <ul>
+                        <li><strong>Identify Key Concepts:</strong> Clearly mention 1-2 important topics from the lesson.</li>
+                        <li><strong>Address Challenges:</strong> Discuss any concepts you found difficult or confusing.</li>
+                        <li><strong>Plan for Application:</strong> Explain how you might use this knowledge in a practical situation.</li>
+                        <li><strong>Provide Detail:</strong> Write clearly and provide enough detail to show thoughtful consideration.</li>
+                    </ul>
+                </div>
+                <textarea id="reflectionTextarea" placeholder="What were the key concepts? What did you find challenging? How can you apply this knowledge?"></textarea>
+            </div>
+
+
+            <div class="navigation">
+                <button class="btn" id="prevBtn" onclick="previousQuestion()" disabled>← Previous</button>
+                <span id="questionCounter">Question 1 of 30</span>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+                <button class="btn btn-submit" id="submitBtn" onclick="submitQuiz()" style="display: none;">Submit Quiz</button>
+            </div>
+        </div>
+
+        <div class="quiz-complete" id="quizComplete">
+            <!-- Content will be dynamically populated -->
+        </div>
+    </div>
+    <script>
+        // --- QUIZ DATA ---
+        const quizData = [
+            // ------------------ 1. PERSONAL PROTECTIVE EQUIPMENT ------------------
+            {
+                question: "Which PPE is used to protect the eyes from tiny particles during computer maintenance?",
+                options: [
+                    "Gloves",
+                    "Goggles",
+                    "Dust mask",
+                    "Coverall/apron"
+                ],
+                correct: 1,
+                topic: "Personal Protective Equipment (PPE)",
+                explanation: "Goggles protect the eyes from dust and small particles during computer repair or cleaning."
+            },
+            {
+                question: "Why is an anti-static wrist strap important when handling computer components?",
+                options: [
+                    "Grip tools",
+                    "Reduce fatigue",
+                    "Keep hands clean",
+                    "Prevent static discharge that may damage components"
+                ],
+                correct: 3,
+                topic: "Personal Protective Equipment (PPE)",
+                explanation: "The anti-static wrist strap safely diverts static electricity, preventing damage to sensitive components."
+            },
+            {
+                question: "A technician forgot to wear gloves while cleaning the CPU fan. What could happen?",
+                options: [
+                    "Nothing",
+                    "Computer runs faster",
+                    "Fan may fail",
+                    "Possible hand injury or dirt contact"
+                ],
+                correct: 3,
+                topic: "Personal Protective Equipment (PPE)",
+                explanation: "Without gloves, a technician may get injured or exposed to dust and dirt when handling sharp or dirty parts."
+            },
+            {
+                question: "Compare the purpose of goggles and dust masks when cleaning computer parts.",
+                options: [
+                    "Both protect eyes",
+                    "Both prevent shock",
+                    "Goggles protect eyes; dust mask protects nose and mouth",
+                    "Goggles protect hands; dust mask protects head"
+                ],
+                correct: 2,
+                topic: "Personal Protective Equipment (PPE)",
+                explanation: "Goggles shield the eyes, while dust masks prevent inhalation of dust particles."
+            },
+            {
+                question: "Which combination of PPE should you recommend when cleaning dusty computer peripherals?",
+                options: [
+                    "Coverall only",
+                    "Anti-static strap only",
+                    "Shoes and apron",
+                    "Gloves, goggles, and dust mask"
+                ],
+                correct: 3,
+                topic: "Personal Protective Equipment (PPE)",
+                explanation: "Gloves, goggles, and a dust mask provide complete protection from dust, debris, and contact hazards."
+            },
+
+            // ------------------ 2. COMMON FAULTS AND COMPUTER PROBLEMS ------------------
+            {
+                question: "Which issue can cause a computer to slow down over time?",
+                options: [
+                    "Add RAM",
+                    "Clean CPU fan",
+                    "Upgrade OS",
+                    "Running too many background programs"
+                ],
+                correct: 3,
+                topic: "Common Faults and Computer Problems",
+                explanation: "Too many background applications consume memory and CPU resources, slowing down the computer."
+            },
+            {
+                question: "What is the main purpose of checking the BIOS settings when CPU type/speed shows incorrectly?",
+                options: [
+                    "Reset monitor",
+                    "Reinstall drivers",
+                    "Change colors",
+                    "Verify correct processor configuration"
+                ],
+                correct: 3,
+                topic: "Common Faults and Computer Problems",
+                explanation: "Incorrect CPU speed can often be fixed by properly configuring BIOS settings based on the motherboard manual."
+            },
+            {
+                question: "You notice a 'Keyboard not found' error at startup. What should you check first?",
+                options: [
+                    "CPU fan",
+                    "BIOS password",
+                    "Power supply",
+                    "Keyboard connection"
+                ],
+                correct: 3,
+                topic: "Common Faults and Computer Problems",
+                explanation: "Loose or disconnected keyboard cables commonly trigger this boot-up error."
+            },
+            {
+                question: "If a monitor shows no display, how can you identify whether the monitor or CPU is faulty?",
+                options: [
+                    "Check keyboard light",
+                    "Install RAM",
+                    "Use voltmeter",
+                    "Replace monitor and reboot system"
+                ],
+                correct: 3,
+                topic: "Common Faults and Computer Problems",
+                explanation: "Swapping the monitor with a working one helps determine if the issue is with the monitor or CPU."
+            },
+            {
+                question: "Given several computer issues, how should you prioritize troubleshooting steps?",
+                options: [
+                    "Replace all components immediately",
+                    "Ignore minor issues",
+                    "Reformat computer first",
+                    "Start from simplest possible cause"
+                ],
+                correct: 3,
+                topic: "Common Faults and Computer Problems",
+                explanation: "Troubleshooting should begin with the simplest and most likely causes to save time and resources."
+            },
+
+            // ------------------ 3. NETWORKING HARDWARE ------------------
+            {
+                question: "What device connects computers and directs data to the correct destination?",
+                options: [
+                    "Hub",
+                    "Switch",
+                    "Bridge",
+                    "Router"
+                ],
+                correct: 3,
+                topic: "Networking Hardware",
+                explanation: "A router directs data packets between networks, ensuring they reach their correct destinations."
+            },
+            {
+                question: "How does a switch differ from a hub?",
+                options: [
+                    "Connects wireless devices only",
+                    "Broadcasts to all devices",
+                    "Slower than hub",
+                    "Memorizes addresses and sends data to specific devices"
+                ],
+                correct: 3,
+                topic: "Networking Hardware",
+                explanation: "Unlike hubs, switches send data directly to the target device, improving network efficiency."
+            },
+            {
+                question: "You are tasked to connect two network segments for efficiency. Which hardware will you use?",
+                options: [
+                    "Router",
+                    "Repeater",
+                    "Switch",
+                    "Bridge"
+                ],
+                correct: 3,
+                topic: "Networking Hardware",
+                explanation: "A bridge connects and manages traffic between two network segments to enhance performance."
+            },
+            {
+                question: "Compare the functions of a file server and a workstation.",
+                options: [
+                    "Both store data locally",
+                    "File server connects peripherals; workstation manages routers",
+                    "Workstation controls network; server follows",
+                    "File server stores shared data; workstation accesses it"
+                ],
+                correct: 3,
+                topic: "Networking Hardware",
+                explanation: "A file server provides centralized storage, while workstations access and use shared resources."
+            },
+            {
+                question: "Which network hardware setup would you recommend for a small classroom network requiring centralized file access?",
+                options: [
+                    "Connect computers directly",
+                    "Use only repeaters",
+                    "Hub and peer-to-peer sharing",
+                    "File server and switches"
+                ],
+                correct: 3,
+                topic: "Networking Hardware",
+                explanation: "A file server with switches allows efficient file sharing and management within a small network."
+            },
+
+            // ------------------ 4. NETWORK CABLING ------------------
+            {
+                question: "What type of cable uses an RJ-45 connector?",
+                options: [
+                    "Fiber optic",
+                    "Coaxial",
+                    "STP",
+                    "UTP"
+                ],
+                correct: 3,
+                topic: "Network Cabling",
+                explanation: "UTP cables use RJ-45 connectors to transmit Ethernet signals between network devices."
+            },
+            {
+                question: "Why is STP cable used in areas with high electrical interference?",
+                options: [
+                    "Transfers power",
+                    "Thinner and lighter",
+                    "Cheaper than UTP",
+                    "Extra shielding against interference"
+                ],
+                correct: 3,
+                topic: "Network Cabling",
+                explanation: "Shielded Twisted Pair (STP) has metallic shielding to block electromagnetic interference."
+            },
+            {
+                question: "A school wants to install Ethernet at 100 Mbps. Which UTP category should they choose?",
+                options: [
+                    "Cat1",
+                    "Cat3",
+                    "Cat7",
+                    "Cat5"
+                ],
+                correct: 3,
+                topic: "Network Cabling",
+                explanation: "Category 5 (Cat5) cables support Fast Ethernet speeds up to 100 Mbps."
+            },
+            {
+                question: "Compare the advantages of coaxial cable over twisted pair cables.",
+                options: [
+                    "Cheaper to install",
+                    "No connectors needed",
+                    "More flexible",
+                    "Supports longer distance and resists interference"
+                ],
+                correct: 3,
+                topic: "Network Cabling",
+                explanation: "Coaxial cables are more resistant to interference and allow longer cable runs than twisted pair cables."
+            },
+            {
+                question: "Which cabling setup would be best for an old building where wiring installation is difficult?",
+                options: [
+                    "UTP",
+                    "STP",
+                    "Coaxial",
+                    "Wireless LAN"
+                ],
+                correct: 3,
+                topic: "Network Cabling",
+                explanation: "Wireless LANs eliminate the need for extensive cabling, ideal for hard-to-wire buildings."
+            },
+
+            // ------------------ 5. NETWORK OPERATING SYSTEM ------------------
+            {
+                question: "What is the main function of a network operating system (NOS)?",
+                options: [
+                    "Edit documents",
+                    "Display websites",
+                    "Connect devices",
+                    "Manage and coordinate network activities"
+                ],
+                correct: 3,
+                topic: "Network Operating System (NOS)",
+                explanation: "A network operating system manages network resources, users, and data sharing among computers."
+            },
+            {
+                question: "How does a peer-to-peer network differ from a client-server network?",
+                options: [
+                    "Peer-to-peer has centralized server",
+                    "Client-server shares equally",
+                    "Client-server is slower",
+                    "Peer-to-peer allows equal sharing between computers"
+                ],
+                correct: 3,
+                topic: "Network Operating System (NOS)",
+                explanation: "Peer-to-peer networks share resources directly without a central server."
+            },
+            {
+                question: "Which type of NOS would you apply in a large organization needing centralized data control?",
+                options: [
+                    "Peer-to-peer",
+                    "Standalone",
+                    "Hybrid",
+                    "Client/server"
+                ],
+                correct: 3,
+                topic: "Network Operating System (NOS)",
+                explanation: "Client/server networks provide centralized management and security, ideal for large organizations."
+            },
+            {
+                question: "Analyze the disadvantages of a client-server network.",
+                options: [
+                    "Not scalable",
+                    "No security control",
+                    "Requires less maintenance",
+                    "More expensive and dependent on server"
+                ],
+                correct: 3,
+                topic: "Network Operating System (NOS)",
+                explanation: "Client-server networks require higher costs and depend on server uptime for operation."
+            },
+            {
+                question: "Evaluate which network type suits a small classroom with five computers sharing files.",
+                options: [
+                    "Client-server network",
+                    "Cloud-based network",
+                    "Virtual LAN",
+                    "Peer-to-peer network"
+                ],
+                correct: 3,
+                topic: "Network Operating System (NOS)",
+                explanation: "A peer-to-peer network is cost-effective and simple for small setups like classrooms."
+            },
+
+            // ------------------ 6. CONFIGURE A PEER NETWORK IN WINDOWS 10/11 ------------------
+            {
+                question: "Which Windows feature organizes computers in a peer network?",
+                options: [
+                    "Domain",
+                    "Control Panel",
+                    "Command Prompt",
+                    "Workgroup"
+                ],
+                correct: 3,
+                topic: "Configure a Peer Network in Windows 10/11",
+                explanation: "A workgroup links computers together in a peer-to-peer setup for resource sharing."
+            },
+            {
+                question: "Why must all computers in a peer network have the same workgroup name?",
+                options: [
+                    "Install software updates",
+                    "Assign IP addresses",
+                    "Increase processing speed",
+                    "Allow file sharing between them"
+                ],
+                correct: 3,
+                topic: "Configure a Peer Network in Windows 10/11",
+                explanation: "Using the same workgroup name ensures visibility and sharing among computers in the same network."
+            },
+            {
+                question: "What should you configure to allow other users to access shared folders without a password?",
+                options: [
+                    "Enable airplane mode",
+                    "Disable file sharing",
+                    "Enable password-protected sharing",
+                    "Turn off password-protected sharing"
+                ],
+                correct: 3,
+                topic: "Configure a Peer Network in Windows 10/11",
+                explanation: "Turning off password-protected sharing allows open access to shared folders on the network."
+            },
+            {
+                question: "What happens if two computers have the same IP address in a peer network?",
+                options: [
+                    "Connect faster",
+                    "Merge connections",
+                    "Share files easily",
+                    "Will not communicate properly"
+                ],
+                correct: 3,
+                topic: "Configure a Peer Network in Windows 10/11",
+                explanation: "Duplicate IP addresses cause network conflicts, preventing proper communication."
+            },
+            {
+                question: "Which configuration ensures easy sharing and minimal security issues in a small lab peer network?",
+                options: [
+                    "Different workgroups, disable sharing",
+                    "Use static IPs only without sharing",
+                    "Keep all computers offline",
+                    "Same workgroup, enable discovery, disable password sharing"
+                ],
+                correct: 3,
+                topic: "Configure a Peer Network in Windows 10/11",
+                explanation: "Enabling network discovery and file sharing under the same workgroup allows efficient and secure sharing."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let quizSubmitted = false;
+        let shuffledQuestions = [];
+        const scoreKey = 'lesson2_score_data';
+        const reflectionKey = 'lesson2_reflection';
+        const studentInfoKey = 'lesson2_studentInfo';
+        const progressKey = 'lesson2_quizProgress';
+        
+        // --- NEW/MODIFIED TIMER VARIABLES ---
+        const timeLeftKey = 'lesson2_quizTimeLeft';
+        const timerStartedKey = 'lesson2_quizTimerStarted';
+        const QUIZ_DURATION = 30 * 60; // 30 minutes in seconds
+        let timeLeft = QUIZ_DURATION;
+        let timerInterval = null;
+        let timerActive = false; // To track if the countdown interval is running
+
+        // --- DOM ELEMENTS ---
+        const studentNameInput = document.getElementById('studentName');
+        const quizDateInput = document.getElementById('quizDate');
+        const reflectionTextarea = document.getElementById('reflectionTextarea');
+
+        // --- EVENT LISTENERS ---
+        studentNameInput.addEventListener('input', saveStudentInfo);
+        quizDateInput.addEventListener('change', saveStudentInfo);
+        reflectionTextarea.addEventListener('input', () => {
+            localStorage.setItem(reflectionKey, reflectionTextarea.value);
+        });
+
+        // --- HELPER FUNCTIONS ---
+        function saveStudentInfo() {
+            const studentInfo = {
+                name: studentNameInput.value,
+                date: quizDateInput.value
+            };
+            localStorage.setItem(studentInfoKey, JSON.stringify(studentInfo));
+        }
+
+        function loadStudentInfo() {
+            const savedInfo = localStorage.getItem(studentInfoKey);
+            if (savedInfo) {
+                const { name, date } = JSON.parse(savedInfo);
+                studentNameInput.value = name || '';
+                quizDateInput.value = date || new Date().toISOString().split('T')[0];
+            } else {
+                 studentNameInput.value = '';
+                 quizDateInput.value = new Date().toISOString().split('T')[0];
+            }
+        }
+        
+        function saveProgress() {
+            const progress = {
+                questions: shuffledQuestions,
+                answers: userAnswers,
+                current: currentQuestion
+            };
+            localStorage.setItem(progressKey, JSON.stringify(progress));
+        }
+
+        function reapplySelections() {
+            userAnswers.forEach((answer, questionIndex) => {
+                if (answer !== null) {
+                    const questionDiv = document.getElementById(`question-${questionIndex}`);
+                    if (questionDiv) {
+                        const options = questionDiv.querySelectorAll('.option');
+                        if (options[answer]) {
+                             options[answer].classList.add('selected');
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- OPTIMIZED TIMER LOGIC ---
+        function updateTimerDisplay() {
+            const timerElement = document.getElementById('timer');
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            // Reset styles unless time is low
+            if (timeLeft > 60) {
+                 timerElement.style.color = 'white';
+                 timerElement.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+            }
+        }
+
+        function startTimer() {
+            // Prevent multiple intervals from running
+            if (timerActive) return;
+
+            const timerElement = document.getElementById('timer');
+            clearInterval(timerInterval); 
+
+            // Set flags to indicate the timer is running
+            timerActive = true;
+            localStorage.setItem(timerStartedKey, 'true');
+
+            timerInterval = setInterval(() => {
+                if (quizSubmitted) {
+                    clearInterval(timerInterval);
+                    timerActive = false;
+                    return;
+                }
+
+                timeLeft--; // Decrement time
+                localStorage.setItem(timeLeftKey, timeLeft); // Save progress every second
+                updateTimerDisplay(); // Update the UI
+
+                // Handle time's up
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerActive = false;
+                    timerElement.textContent = "Time's Up!";
+                    timerElement.style.color = '#dc3545';
+                    timerElement.style.borderColor = '#dc3545';
+                    if (!quizSubmitted) {
+                        showCustomMessage("Time's up! The quiz will be submitted automatically.");
+                        setTimeout(() => submitQuiz(true), 2000);
+                    }
+                    return;
+                }
+
+                // Visual cue for low time
+                if (timeLeft <= 60) {
+                    timerElement.style.color = '#ffc107';
+                    timerElement.style.borderColor = '#ffc107';
+                }
+
+            }, 1000);
+        }
+
+        // Add an event listener to pause the timer when the tab becomes inactive
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                // Page is hidden, so pause the timer by clearing the interval
+                clearInterval(timerInterval);
+                timerActive = false;
+            }
+        });
+
+
+        // --- INITIALIZATION LOGIC ---
+        const savedScoreString = localStorage.getItem(scoreKey);
+        const savedScoreData = savedScoreString ? JSON.parse(savedScoreString) : null;
+
+        if (savedScoreData && savedScoreData.percentage > 50) {
+            showCompletedQuiz(savedScoreData);
+        } else {
+            initializeQuiz();
+        }
+
+        function resetQuiz() {
+            if (confirm("Are you sure you want to reset this quiz? Your progress will be lost.")) {
+                localStorage.removeItem(scoreKey);
+                localStorage.removeItem(reflectionKey);
+                localStorage.removeItem(studentInfoKey);
+                localStorage.removeItem(timeLeftKey);
+                localStorage.removeItem(timerStartedKey);
+                localStorage.removeItem(progressKey);
+                clearInterval(timerInterval);
+                reflectionTextarea.value = '';
+                studentNameInput.value = '';
+                window.location.reload();
+            }
+        }
+
+        function initializeQuiz() {
+            document.getElementById('quizComplete').classList.remove('show');
+            document.querySelector('.quiz-content').style.display = 'block';
+
+            loadStudentInfo();
+            const savedReflection = localStorage.getItem(reflectionKey);
+            if (savedReflection) {
+                reflectionTextarea.value = savedReflection;
+            } else {
+                reflectionTextarea.value = '';
+            }
+
+            const savedProgress = JSON.parse(localStorage.getItem(progressKey));
+
+            if (savedProgress) {
+                shuffledQuestions = savedProgress.questions;
+                userAnswers = savedProgress.answers;
+                currentQuestion = savedProgress.current;
+            } else {
+                shuffledQuestions = [...quizData].sort(() => Math.random() - 0.5);
+                userAnswers = new Array(shuffledQuestions.length).fill(null);
+                currentQuestion = 0;
+                saveProgress(); 
+            }
+            
+            quizSubmitted = false;
+            
+            const backContainer = document.getElementById('backToResultsContainer');
+            if(backContainer) backContainer.remove();
+
+            // Load timer state
+            const savedTimerStarted = localStorage.getItem(timerStartedKey);
+            if (savedTimerStarted) {
+                const savedTimeLeft = localStorage.getItem(timeLeftKey);
+                timeLeft = savedTimeLeft ? parseInt(savedTimeLeft, 10) : QUIZ_DURATION;
+            } else {
+                timeLeft = QUIZ_DURATION;
+            }
+            updateTimerDisplay(); // Display initial time but don't start the countdown
+
+            renderQuestions();
+            reapplySelections();
+            updateDisplay();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card';
+                questionDiv.id = `question-${index}`;
+                questionDiv.innerHTML = `
+                    <div class="question-number">Question ${index + 1} of ${shuffledQuestions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" onclick="selectAnswer(${index}, ${optIndex})">
+                                <div class="option-letter">${String.fromCharCode(97 + optIndex)}</div>
+                                <span>${option}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="explanation" id="explanation-${index}">
+                        <h4>💡 Explanation:</h4>
+                        <p>${q.explanation}</p>
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            if (quizSubmitted) return;
+
+            // This is the trigger: start the timer if it's not already active.
+            // This works for both the first-ever click and resuming after returning to the tab.
+            if (!timerActive) {
+                startTimer();
+            }
+
+            userAnswers[questionIndex] = optionIndex;
+            const questionDiv = document.getElementById(`question-${questionIndex}`);
+            const options = questionDiv.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                option.classList.remove('selected');
+                if (index === optionIndex) option.classList.add('selected');
+            });
+            updateNavigation();
+            saveProgress();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                updateDisplay();
+                saveProgress();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateDisplay();
+                saveProgress();
+            }
+        }
+
+        function updateDisplay() {
+            document.querySelectorAll('.question-card').forEach(card => card.classList.remove('active'));
+            document.getElementById(`question-${currentQuestion}`).classList.add('active');
+            const progress = ((currentQuestion + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1} of ${shuffledQuestions.length}`;
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const reflectionCard = document.getElementById('reflectionCard');
+
+            prevBtn.disabled = currentQuestion === 0;
+
+            if (currentQuestion === shuffledQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+                reflectionCard.style.display = 'block';
+                reflectionCard.classList.add('active');
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+                reflectionCard.style.display = 'none';
+                reflectionCard.classList.remove('active');
+            }
+        }
+
+        function submitQuiz(forceSubmit = false) {
+            if (studentNameInput.value.trim() === '') {
+                showCustomMessage("Please enter your name before submitting the quiz.");
+                studentNameInput.focus();
+                return;
+            }
+            if (quizSubmitted) return;
+
+            if (!forceSubmit) {
+                const unanswered = userAnswers.findIndex(answer => answer === null);
+                if (unanswered !== -1) {
+                    showCustomMessage(`Please answer question ${unanswered + 1} before submitting.`);
+                    return;
+                }
+            }
+
+            quizSubmitted = true;
+            clearInterval(timerInterval);
+            timerActive = false;
+            localStorage.removeItem(timeLeftKey);
+            localStorage.removeItem(timerStartedKey);
+            localStorage.removeItem(progressKey);
+            localStorage.setItem(reflectionKey, reflectionTextarea.value);
+
+            shuffledQuestions.forEach((q, qIndex) => {
+                const questionDiv = document.getElementById(`question-${qIndex}`);
+                const options = questionDiv.querySelectorAll('.option');
+                const explanation = document.getElementById(`explanation-${qIndex}`);
+                options.forEach((option, optIndex) => {
+                    if (optIndex === q.correct) option.classList.add('correct');
+                    else if (optIndex === userAnswers[qIndex]) option.classList.add('incorrect');
+                });
+                explanation.classList.add('show');
+            });
+
+            const questionScore = userAnswers.reduce((total, answer, index) => total + (answer === shuffledQuestions[index].correct ? 1 : 0), 0);
+            showResults(questionScore);
+            document.querySelector('.navigation').style.display = 'none';
+        }
+
+        function showResults(questionScore) {
+            const totalQuestions = shuffledQuestions.length;
+            const totalPossiblePoints = totalQuestions;
+            const totalScore = questionScore;
+            const percentage = Math.round((totalScore / totalPossiblePoints) * 100);
+            
+            const topicStats = {};
+            shuffledQuestions.forEach((q, index) => {
+                if (!topicStats[q.topic]) topicStats[q.topic] = { correct: 0, total: 0 };
+                topicStats[q.topic].total++;
+                if (userAnswers[index] === q.correct) topicStats[q.topic].correct++;
+            });
+
+            const scoreData = {
+                rawScore: totalScore,
+                total: totalPossiblePoints,
+                percentage: percentage,
+                topicStats: topicStats
+            };
+            localStorage.setItem(scoreKey, JSON.stringify(scoreData));
+            saveStudentInfo();
+
+            let message = `You scored ${percentage}%. `;
+            if (percentage >= 90) message += `🎉 Excellent work!`;
+            else if (percentage >= 70) message += `👍 Good job!`;
+            else if (percentage >= 50) message += `📚 You met the threshold!`;
+            else message += `⚠️ Don't worry, you can retake the quiz after reviewing.`;
+
+            let statsHTML = '<h3>📊 Topic Performance</h3><div class="topic-stats">';
+            for (const topic in topicStats) {
+                const stat = topicStats[topic];
+                const percent = Math.round((stat.correct / stat.total) * 100);
+                statsHTML += `
+                    <div class="topic-bar">
+                        <div class="topic-label">${topic} (${stat.correct}/${stat.total})</div>
+                        <div class="bar-container"><div class="bar-fill" data-width="${percent}%"></div></div>
+                    </div>`;
+            }
+            statsHTML += '</div>';
+
+            const completeDiv = document.getElementById('quizComplete');
+            completeDiv.innerHTML = `
+                <div class="score-circle">${totalScore}/${totalPossiblePoints}</div>
+                <h2>Quiz Completed!</h2>
+                <p id="scoreMessage">${message}</p>
+                ${statsHTML}
+                <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                    <button class="btn" onclick="generatePDF()" style="background: #007bff;">📄 Save Results as PDF</button>
+                    <button class="btn" id="reviewBtn" onclick="reviewAnswers()">📖 Review My Answers</button>
+                    <button class="btn" onclick="window.location.href='lesson2.html'" style="background: #6c757d;">← Return to Workbook</button>
+                </div>
+                <div class="completion-message"><strong>✅ Progress Saved:</strong> Your score of ${percentage}% has been recorded.</div>`;
+
+            completeDiv.querySelectorAll('.bar-fill').forEach(bar => {
+                setTimeout(() => bar.style.width = bar.dataset.width, 100);
+            });
+
+
+            completeDiv.classList.add('show');
+            document.querySelector('.quiz-content').style.display = 'none';
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const studentInfo = JSON.parse(localStorage.getItem(studentInfoKey)) || {};
+            const studentName = studentInfo.name || 'N/A';
+            const quizDate = studentInfo.date || 'N/A';
+            const scoreData = JSON.parse(localStorage.getItem(scoreKey)) || {};
+            const rawScore = scoreData.rawScore ?? 'N/A';
+            const totalPossiblePoints = scoreData.total ?? 'N/A';
+            const percentage = scoreData.percentage ?? 'N/A';
+            const reflection = localStorage.getItem(reflectionKey) || 'No reflection written.';
+            const topicStats = scoreData.topicStats || {};
+
+            doc.setFontSize(18);
+            doc.text("Quiz Results: Lesson 2-Setting Up Computer Networks", 14, 22);
+            doc.setFontSize(12);
+            doc.text(`Student Name: ${studentName}`, 14, 35);
+            doc.text(`Date: ${quizDate}`, 14, 42);
+            
+            doc.setFontSize(16);
+            doc.text(`Final Score: ${rawScore}/${totalPossiblePoints} (${percentage}%)`, 14, 55);
+            
+            doc.setFontSize(14);
+            doc.text("Topic Performance Breakdown:", 14, 70);
+            
+            let y = 80;
+            doc.setFontSize(11);
+            for (const topic in topicStats) {
+                if (y > 270) { doc.addPage(); y = 20; }
+                const stat = topicStats[topic];
+                const percent = Math.round((stat.correct / stat.total) * 100);
+                doc.text(`${topic}: ${stat.correct}/${stat.total} (${percent}%)`, 14, y);
+                y += 7;
+            }
+
+            y += 10;
+            if (y > 250) { doc.addPage(); y = 20; }
+            doc.setFontSize(14);
+            doc.text("Reflection Rubric/Guide:", 14, y);
+            y += 8;
+
+            doc.setFontSize(11);
+            const rubricLines = [
+                "- Identify Key Concepts: Clearly mention 1-2 important topics from the lesson.",
+                "- Address Challenges: Discuss any concepts you found difficult or confusing.",
+                "- Plan for Application: Explain how you might use this knowledge in a practical situation.",
+                "- Provide Detail: Write clearly and provide enough detail to show thoughtful consideration."
+            ];
+            rubricLines.forEach(line => {
+                const splitLines = doc.splitTextToSize(line, 180);
+                splitLines.forEach(splitLine => {
+                    if (y > 280) { doc.addPage(); y = 20; }
+                    doc.text(splitLine, 14, y);
+                    y += 7;
+                });
+            });
+
+
+            y += 10;
+            if (y > 270) { doc.addPage(); y = 20; }
+            doc.setFontSize(14);
+            doc.text("Student Reflection:", 14, y);
+            y += 8;
+            
+            doc.setFontSize(11);
+            const reflectionLines = doc.splitTextToSize(reflection, 180);
+            reflectionLines.forEach(line => {
+                if (y > 280) { doc.addPage(); y = 20; }
+                doc.text(line, 14, y);
+                y += 7;
+            });
+
+            const safeName = studentName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            doc.save(`Quiz_Results_${safeName}.pdf`);
+            
+            setTimeout(() => {
+                showCustomMessage("Results saved. The quiz will now reset.", "success");
+                setTimeout(() => {
+                    localStorage.removeItem(scoreKey);
+                    localStorage.removeItem(reflectionKey);
+                    localStorage.removeItem(studentInfoKey);
+                    localStorage.removeItem(timeLeftKey);
+                    localStorage.removeItem(timerStartedKey);
+                    localStorage.removeItem(progressKey);
+                    clearInterval(timerInterval);
+                    window.location.reload();
+                }, 2000);
+            }, 500);
+        }
+
+        function retakeQuiz() {
+            localStorage.removeItem(scoreKey);
+            localStorage.removeItem(progressKey);
+            localStorage.removeItem(timeLeftKey);
+            localStorage.removeItem(timerStartedKey);
+            localStorage.removeItem(studentInfoKey);
+            localStorage.removeItem(reflectionKey);
+            initializeQuiz();
+        }
+
+        function reviewAnswers() {
+            document.getElementById('quizComplete').classList.remove('show');
+            document.querySelector('.quiz-content').style.display = 'block';
+            document.querySelectorAll('.question-card').forEach(card => card.style.display = 'block');
+            document.querySelector('.progress-bar').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+
+            let backContainer = document.getElementById('backToResultsContainer');
+            if (!backContainer) {
+                backContainer = document.createElement('div');
+                backContainer.id = 'backToResultsContainer';
+                backContainer.innerHTML = `<div style="text-align: center; margin: 30px 0; padding-top: 20px; border-top: 2px solid #e9ecef;"><button class="btn" onclick="backToResults()">← Back to Results</button></div>`;
+                document.querySelector('.quiz-content').appendChild(backContainer);
+            }
+        }
+
+        function backToResults() {
+            document.querySelector('.quiz-content').style.display = 'none';
+            const backContainer = document.getElementById('backToResultsContainer');
+            if(backContainer) backContainer.remove();
+            document.getElementById('quizComplete').classList.add('show');
+            document.querySelector('.progress-bar').style.display = 'block';
+        }
+
+        function showCompletedQuiz(savedScoreData) {
+            clearInterval(timerInterval);
+            document.querySelector('.quiz-content').style.display = 'none';
+            const completeDiv = document.getElementById('quizComplete');
+            completeDiv.classList.add('show');
+            completeDiv.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 4rem; margin-bottom: 20px; color: #28a745;">🏆</div>
+                    <h2>Quiz Already Passed!</h2>
+                    <p>You previously achieved a passing score of <strong>${savedScoreData.percentage}%</strong>.</p>
+                    <p style="margin-top: 15px; font-style: italic;">You can save your previous results as a PDF, which will reset the quiz.</p>
+                    <button class="btn" style="margin: 10px; background: #007bff;" onclick="generatePDF()">📄 Save Previous Results as PDF</button>
+                    <button class="btn" style="margin: 10px;" onclick="window.location.href='lesson2.html'">← Return to Workbook</button>
+                    <div class="completion-message"><strong>Assessment Saved:</strong> Your successful score has been recorded.</div>
+                </div>`;
+            document.querySelector('.navigation').style.display = 'none';
+        }
+
+        function showCustomMessage(message, type = 'error') {
+            const existingMessage = document.getElementById('customMessage');
+            if (existingMessage) existingMessage.remove();
+            let colors = {};
+            switch(type) {
+                case 'success': colors = {bg: '#d4edda', border: '#28a745', text: '#155724', btn: '#28a745'}; break;
+                case 'info': colors = {bg: '#d1ecf1', border: '#bee5eb', text: '#0c5460', btn: '#17a2b8'}; break;
+                default: colors = {bg: '#f8d7da', border: '#dc3545', text: '#721c24', btn: '#dc3545'};
+            }
+            const messageDiv = document.createElement('div');
+            messageDiv.id = 'customMessage';
+            messageDiv.style.cssText = `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: ${colors.bg}; border: 1px solid ${colors.border}; color: ${colors.text}; padding: 20px; border-radius: 10px; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); max-width: 90%; text-align: center; font-weight: 600;`;
+            messageDiv.innerHTML = `<p style="margin: 0;">${message}</p><button onclick="this.parentElement.remove()" style="margin-top: 15px; background: ${colors.btn}; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Got It</button>`;
+            document.body.appendChild(messageDiv);
+        }
+
+        const fontLink = document.createElement('link');
+        fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap';
+        fontLink.rel = 'stylesheet';
+        document.head.appendChild(fontLink);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const guideModal = document.getElementById('guideModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const startQuizBtn = document.getElementById('startQuizBtn');
+
+            // A unique key for each quiz guide to ensure it shows once per quiz
+            // IMPORTANT: Change 'quiz1' to 'quiz2', 'quiz3', etc., for each respective quiz page.
+            const guideShownKey = 'quiz2_guide_shown';
+
+            // Function to open the modal
+            const openModal = () => {
+                guideModal.classList.add('active');
+            };
+
+            // Function to close the modal
+            const closeModal = () => {
+                guideModal.classList.remove('active');
+                // Set the flag in localStorage so the modal doesn't show again
+                localStorage.setItem(guideShownKey, 'true');
+            };
+
+            // Check if the guide has been shown before
+            if (localStorage.getItem(guideShownKey) !== 'true') {
+                openModal();
+            }
+
+            // Event listeners to close the modal
+            closeModalBtn.addEventListener('click', closeModal);
+            startQuizBtn.addEventListener('click', closeModal);
+            guideModal.addEventListener('click', (event) => {
+                // Close modal only if the overlay itself is clicked, not the content
+                if (event.target === guideModal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

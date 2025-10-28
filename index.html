@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web-Based Interactive ICT Workbook</title>
+    <style>
+       /* Define color variables for easy theme management */
+:root {
+    /* Updated Green Theme */
+    --background-light: #E8F5E9; /* Light Pastel Green */
+    --accent-light: #4CAF50; /* Natural Medium Green */
+    --accent-glow: rgba(76, 175, 80, 0.15); /* Soft glow for the background design */
+
+    /* Standard Theme Colors (Unchanged for readability) */
+    --background-dark: #1a202c;
+    --text-primary-light: #2d3748;
+    --text-secondary-light: #4a5568;
+    --text-primary-dark: #e2e8f0;
+    --text-secondary-dark: #a0aec0;
+}
+
+/* Basic body styling */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+    background-color: var(--background-light);
+    color: var(--text-primary-light);
+    line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
+    position: relative; /* Needed for positioning pseudo-elements */
+    overflow-x: hidden; /* Prevents horizontal scroll from background elements */
+}
+
+/* Background Design Elements */
+body::before,
+body::after {
+    content: '';
+    position: absolute;
+    z-index: -1; /* Place them behind the content */
+    border-radius: 50%;
+    filter: blur(100px); /* Creates the soft, diffused look */
+    opacity: 0.7;
+}
+
+/* First glowing circle */
+body::before {
+    width: 400px;
+    height: 400px;
+    background-color: var(--accent-glow);
+    top: -150px;
+    left: -150px;
+}
+
+/* Second glowing circle */
+body::after {
+    width: 500px;
+    height: 500px;
+    background-color: var(--accent-glow);
+    bottom: -200px;
+    right: -200px;
+}
+
+/* Dark mode styles (optional, based on user's system preference) */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: var(--background-dark);
+        color: var(--text-primary-dark);
+    }
+    h2, h3, p {
+        color: var(--text-primary-dark) !important;
+    }
+    h3 {
+        color: var(--text-secondary-dark) !important;
+    }
+    p {
+        color: var(--text-secondary-dark) !important;
+    }
+}
+
+/* Section visibility classes */
+section {
+    display: none; /* Hide sections by default */
+}
+
+section.active-section {
+    display: flex; /* Show the active section */
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 100vh; /* Makes the section fill the screen's height */
+    justify-content: center; /* Vertically centers the content inside */
+}
+
+/* Content container styling */
+.content-container {
+    padding: 2rem 1rem; 
+    max-width: 56rem; /* 896px */
+    width: 100%;
+}
+
+/* Logo Styling */
+.logo-img {
+    width: 100px; 
+    height: 100px;
+    margin-bottom: 1.5rem; 
+    object-fit: cover;
+}
+
+/* Typography */
+h2 {
+    /* CHANGED: Further reduced font size for mobile text flow */
+    font-size: 1.75rem; /* 28px */
+    font-weight: 900;
+    margin-bottom: 0.75rem; 
+    line-height: 1.2;
+    color: var(--accent-light);
+}
+
+h3 {
+    /* CHANGED: Further reduced font size for long subtitle */
+    font-size: 1.1rem; /* ~17px */
+    font-weight: 300;
+    margin-bottom: 1.5rem; 
+    /* ADDED: Tighter line-height for multi-line wrapping */
+    line-height: 1.4; 
+    color: var(--text-secondary-light);
+}
+
+p {
+    /* CHANGED: Optimized paragraph size for mobile readability */
+    font-size: 1rem; /* 16px */
+    margin-bottom: 2.5rem; /* Increased margin slightly for button spacing */
+    color: #4a5568;
+    max-width: 42rem; /* 672px */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Button Styling */
+.start-learning-btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+    font-weight: bold;
+    color: white;
+    border: none;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    background-color: var(--accent-light);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 500ms;
+}
+
+.start-learning-btn:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transform: translateY(-4px);
+}
+
+.start-learning-btn:active {
+    transform: translateY(2px);
+}
+
+/* Glassmorphism Effect for the button */
+.glass-card {
+    background: rgba(76, 175, 80, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); /* For Safari */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive adjustments for screens 640px and WIDER */
+@media (min-width: 640px) {
+    .logo-img {
+        width: 150px; 
+        height: 150px;
+    }
+    h2 {
+        font-size: 3.75rem; /* 60px */
+    }
+    h3 {
+        font-size: 1.875rem; /* 30px */
+    }
+    p {
+        /* Restore larger paragraph text on desktop */
+        font-size: 1.125rem; /* 18px */
+    }
+}
+
+    </style>
+</head>
+<body>
+    <section id="home-section" class="active-section">
+        <div class="content-container">
+             <img src="imagess/SUNN.png" alt="SUNN" class="logo-img">
+            <img src="imagess/logo.png" alt="ICT Workbook Logo" class="logo-img">
+            <h2>
+                Web-Based Interactive ICT Workbook
+            </h2>
+            <h3>
+                Computer System Servicing (CSS): Configuring Computer System and Networks
+            </h3>
+            <p>
+                Master the essential skills of computer system servicing through interactive modules, dynamic quizzes, and practical activities. Start your journey into ICT proficiency today.
+            </p>
+            <a href="proto.html" class="start-learning-btn glass-card">
+                Start Learning &rarr;
+            </a>
+        </div>
+    </section>
+
+    <script>
+    </script>
+
+</body>
+</html>

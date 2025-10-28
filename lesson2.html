@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lesson 2: Setting Up Computer Networks</title>
+  <style>
+   :root {
+    /* --- DARK THEME --- */
+    /* Dominant Color (60%): Dark Forest Green */
+    --primary-bg: #223324;
+    
+    /* Secondary Colors (30%): Muted Greens */
+    --secondary-bg: #344E41;
+    --card-bg: #344E41;
+    --text-primary: #DAD7CD; /* Light pastel text */
+    --text-secondary: #A3B18A;
+    --glass-bg: rgba(52, 78, 65, 0.1);
+    --glass-border: rgba(163, 177, 138, 0.1);
+
+    /* Accent Color (10%): Soft Leafy Green */
+    --accent: #A3B18A;
+    --accent-hover: #B7C4A1;
+    --accent-text: #223324; /* Dark text on accent bg */
+
+    /* Utility Colors */
+    --success: #48bb78;
+    --warning: #f59e0b;
+    --gradient: linear-gradient(135deg, #A3B18A 0%, #73A942 100%);
+}
+
+[data-theme="light"] {
+    /* --- LIGHT THEME --- */
+    /* Dominant Color (60%): Light Pastel Green */
+    --primary-bg: #F7F9F7;
+    
+    /* Secondary Colors (30%): Soft Leafy Greens */
+    --secondary-bg: #D8EAD3;
+    --card-bg: #ffffff;
+    --text-primary: #223324; /* Dark forest green text */
+    --text-secondary: #344E41;
+    
+    /* Accent Color (10%): Natural Medium Green */
+    --accent: #73A942;
+    --accent-hover: #86C252;
+    --accent-text: #F7F9F7; /* Light text on accent bg */
+
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--primary-bg);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 50px;
+    overflow-x: hidden; /* To prevent horizontal scrollbar caused by initial transform */
+}
+
+.theme-toggle {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.theme-toggle:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    transform: translateY(-2px);
+}
+
+
+
+/* ---------- LESSON WRAPPER ---------- */
+.lesson-wrapper {
+    background: var(--card-bg); 
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lesson-wrapper:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- LESSON CONTENT ---------- */
+.lesson-content-area h1 {
+    font-size: 1.8rem; /* readable main heading */
+    color: var(--accent);
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    font-weight: 700;
+}
+
+.lesson-content-area h2 {
+    font-size: 1.4rem; /* readable subheading */
+    margin: 18px 0 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.lesson-content-area h3 {
+    font-size: 1.2rem; /* step headings or sub-subsections */
+    margin: 15px 0 10px;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.lesson-content-area p,
+.lesson-content-area ul,
+.lesson-content-area ol {
+    font-size: 1rem; /* comfortable paragraph text */
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+.lesson-content-area ul,
+.lesson-content-area ol {
+    padding-left: 25px;
+}
+
+.lesson-content-area li {
+    margin-bottom: 6px;
+}
+
+.lesson-content-area iframe,
+.lesson-content-area video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 15px auto;
+    border-radius: 12px;
+}
+
+/* Base responsive image style */
+.lesson-img {
+    max-width: 100%;
+    height: auto;
+    display: block; /* Use block for better margin control */
+    margin: 15px auto; /* Center the image */
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+/* Optional hover effect */
+.lesson-img:hover {
+    transform: scale(1.03);
+}
+
+/* Subtle overlay effect container */
+.lesson-img-container {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.lesson-img-container::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lesson-img-container:hover::after {
+    opacity: 1;
+}
+
+/* ---------- NEW STYLES FOR IMAGE & LAYOUT ORGANIZATION ---------- */
+
+.standalone-image {
+    max-width: 500px;
+}
+
+/* === NEW CLASS FOR 'BIG' IMAGES === */
+/* Use this class IN ADDITION to .lesson-img */
+/* e.g., class="lesson-img lesson-img-large" */
+.lesson-img-large {
+    max-width: 850px; /* Allows it to be 'big' on desktop */
+    margin: 20px auto; /* Give it a bit more space */
+}
+/* === END NEW CLASS === */
+
+
+/* For containers with side-by-side text and image */
+.text-image-container {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+    align-items: center;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.text-image-container .text-box {
+    flex: 2; /* Give text more space */
+    min-width: 250px;
+}
+
+.text-image-container .image-box {
+    flex: 1; /* Image takes less space */
+    min-width: 200px;
+    text-align: center;
+}
+
+.text-image-container .lesson-img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain; /* <-- This is the fix */
+}
+
+/* For standalone images that need a uniform height for consistency */
+.uniform-height-img {
+    height: 300px;
+    width: 100%;
+    max-width: 450px; /* Cap the max width so they don't look overly large */
+    object-fit: contain; /* Use 'contain' to ensure diagrams are fully visible */
+}
+
+/* Enhancements for tables containing materials/tools */
+.materials-table {
+    margin: 25px 0;
+}
+.materials-table td {
+    vertical-align: middle;
+    padding: 15px;
+}
+.materials-table td:first-child {
+    width: 200px; /* Give a fixed width for the image column */
+    text-align: center;
+}
+.materials-table .lesson-img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* ---------- MODERN LESSON BUTTONS ---------- */
+.lesson-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    justify-content: flex-start;
+}
+
+.lesson-buttons a, .lesson-buttons button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem; /* readable button text */
+    text-decoration: none;
+    color: white;
+    background: var(--gradient);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+}
+
+.lesson-buttons a:hover, .lesson-buttons button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* Back button distinct style */
+.lesson-buttons .back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lesson-buttons .back-btn:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+    transform: translateY(-3px) scale(1.02);
+}
+
+/* ---------- RESPONSIVE ADJUSTMENTS ---------- */
+@media (max-width: 768px) {
+    .lesson-wrapper {
+        padding: 20px;
+    }
+    .lesson-content-area h1 { font-size: 1.6rem; }
+    .lesson-content-area h2 { font-size: 1.3rem; }
+    .lesson-content-area h3 { font-size: 1.1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 0.95rem; }
+
+    /* Stack text and image containers on mobile */
+    .text-image-container {
+        flex-direction: column;
+    }
+
+    /* Responsive table styles from original file */
+    table, thead, tbody, th, td, tr { display: block; }
+    table tr {
+        margin-bottom: 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+    }
+    table td {
+        border-bottom: none;
+        text-align: center;
+    }
+
+    /* Override for materials table for better centering */
+    .materials-table td,
+    .materials-table td:first-child {
+        width: auto;
+        text-align: center !important;
+    }
+    .materials-table .lesson-img {
+         margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    body { padding: 15px; }
+    .lesson-wrapper { padding: 15px; }
+    .lesson-content-area h1 { font-size: 1.4rem; }
+    .lesson-content-area h2 { font-size: 1.15rem; }
+    .lesson-content-area h3 { font-size: 1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 1rem; }
+    .lesson-buttons { flex-direction: column; gap: 10px; }
+
+    /* --- Mobile Image Optimizations --- */
+    .lesson-img,
+    .uniform-height-img,
+    .standalone-image {
+        width: 100%;
+        height: auto;
+        max-height: 280px; /* Prevent images from being excessively tall on mobile */
+        object-fit: contain; /* Ensures the entire image is visible without distortion */
+    }
+    
+    /* === MOBILE OPTIMIZATION FOR 'BIG' IMAGE === */
+    /* This overrides the max-height limit from above */
+    .lesson-img-large {
+        max-height: none; /* Allows this image to be taller */
+        object-fit: cover; /* Use 'cover' to fill the space nicely */
+    }
+    /* === END MOBILE OPTIMIZATION === */
+
+   .text-image-container .lesson-img {
+        height: 200px;
+        object-fit: contain; /* <-- This is the fix */
+    }
+
+    .materials-table .lesson-img {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+
+ /* Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.back-to-top:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.arrow-up { display: block; line-height: 1; }
+
+@media (max-width: 768px) {
+  .back-to-top { width: 45px; height: 45px; font-size: 16px; bottom: 15px; right: 15px; }
+}
+
+/* --- PROGRESS BAR & ANIMATION STYLES --- */
+#progress-container {
+  width: 100%;
+  height: 8px;
+  background-color: var(--glass-bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  transition: background-color 0.3s;
+}
+
+#progress-bar {
+  height: 100%;
+  background-color: var(--accent);
+  width: 0%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.1s linear;
+}
+
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  will-change: opacity, transform;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- WIDESCREEN OPTIMIZATIONS ---------- */
+@media (min-width: 1400px) {
+    .lesson-wrapper {
+        /* Sets a max width for readability */
+        max-width: 1200px; 
+        
+        /* Centers the wrapper on the screen */
+        margin-left: auto;
+        margin-right: auto;
+        
+        /* A bit more padding on large screens */
+        padding: 35px 45px; 
+    }
+}
+
+  </style>
+</head>
+<body data-theme="dark">
+ <!-- Progress Bar HTML -->
+ <div id="progress-container">
+    <div id="progress-bar"></div>
+ </div>
+
+ <div class="lesson-wrapper">
+  <div class="lesson-content-area">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    <div class="lesson-buttons fade-in-section">
+      <button class="back-btn" onclick="backToLessons()">← Back to Lessons</button>
+      <button class="back-btn" onclick="backToDashboard()">🏠Home</button>
+    </div>
+    <div class="lesson-buttons fade-in-section">
+        <a href="lesson1.html">Previous Lesson</a>
+        <a href="ActivityL02.html">Activity 1</a>
+        <a href="ActivityL2.html">Activity 2</a>
+        <a href="quiz2.html">Take Quiz</a>
+        <a href="lesson3.html">Next Lesson</a>
+    </div>
+
+    <h1 class="fade-in-section">Lesson 2: Setting Up Computer Networks</h1>
+    <h2 class="fade-in-section"><b>Lesson Introduction</b></h2>
+    <p class="fade-in-section">
+This Multimedia-Based Interactive ICT Workbook is designed to enhance students' understanding of essential computer system servicing concepts and networking practices. The workbook focuses on six key areas: Personal Protective Equipment (PPE), Common Faults and Computer Problems, Networking Hardware, Network Cabling, Network Operating Systems, and Configuring Peer Networks in Windows 10/11. Each topic includes interactive exercises and quizzes anchored on Bloom’s Taxonomy to promote higher-order thinking skills such as analysis, application, and evaluation.
+</p>
+<p class="fade-in-section">
+In addition to technical skills, this workbook emphasizes the importance of Occupational Health and Safety (OHS) in handling computer hardware and networking equipment. Students will learn not only how to perform tasks correctly but also how to maintain a safe and secure working environment, preventing injuries and protecting computer components from damage.
+</p>
+<p class="fade-in-section">
+By working through this workbook, students will be able to identify, analyze, and solve common computer problems, apply proper networking practices, and demonstrate proficiency in setting up and managing peer-to-peer networks. The structured learning objectives guide students toward measurable outcomes, ensuring both technical competency and adherence to safety standards.
+</p>
+<h2 class="fade-in-section">Specific Learning Objective</h2>
+<ol type="1" class="fade-in-section">
+    <li><b>Personal Protective Equipment (PPE):</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Identify different types of PPE, explain their correct use, and show how to handle computer parts safely while following OHS rules.</li>
+        <li>Use and wear PPE properly during computer work.</li>
+        <li>Show responsibility and value safety when handling computer tools and parts.</li>
+    </ul>
+
+    <li><b>Common Faults and Computer Problems:</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Recognize and analyze common computer problems like slow performance, spyware, or hardware errors, apply basic troubleshooting steps, and observe OHS procedures while working on hardware.</li>
+        <li>Diagnose and fix simple computer issues safely.</li>
+        <li>Be patient, careful, and follow safety guidelines while repairing computers.</li>
+    </ul>
+
+    <li><b>Networking Hardware:</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Identify and compare networking devices such as switches, routers, and servers, explain their functions, and demonstrate safe handling during setup.</li>
+        <li>Connect and install networking devices properly.</li>
+        <li>Show respect for equipment, demonstrate responsibility, and follow OHS rules during installation.</li>
+    </ul>
+
+    <li><b>Network Cabling:</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Classify types of network cables like UTP, STP, coaxial, and wireless, describe their features and uses, and perform safe cabling and installation following OHS practices.</li>
+        <li>Strip, crimp, and test cables correctly.</li>
+        <li>Be neat, organized, and observe safety when handling cables and tools.</li>
+    </ul>
+
+    <li><b>Network Operating System (NOS):</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Differentiate between peer-to-peer and client/server systems, analyze their advantages and disadvantages, and demonstrate safe setup and configuration.</li>
+        <li>Install and configure basic network operating systems.</li>
+        <li>Show discipline, cooperate with others, and follow safe computer practices.</li>
+    </ul>
+
+    <li><b>Configure a Peer Network in Windows 10/11:</b></li>
+    <p>Students will be able to:</p>
+    <ul>
+        <li>Set up a peer-to-peer network, configure workgroups and IP addresses, and demonstrate safe file and printer sharing while following OHS guidelines.</li>
+        <li>Practice configure and test a peer-to-peer network connection.</li>
+        <li>Work carefully, show teamwork, and practice safety when setting up and managing the network.</li>
+    </ul>
+</ol>
+
+
+        <hr class="fade-in-section">
+
+<h2 class="fade-in-section">Personal Protective Equipment (PPE)</h2>
+<p class="fade-in-section">You must wear/use something in order to protect yourself against unexpected 
+harm that may arise while performing certain tasks. Different jobs used different gadgets 
+or suits to prevent unexpected harmful events that may hurt us. The equipments below 
+may be used as PPE:</p>
+<table class="materials-table fade-in-section">
+    <tr>
+    <td><a href="imagess/Picture32.png..webp"><img src="imagess/Picture32.png..webp" class="lesson-img" alt="Goggles"></a></td>
+    <td><b>Goggles</b> – is used to prevent tiny particles from entering our eyes.</td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture33.jpeg"><img src="imagess/Picture33.jpeg" class="lesson-img" alt="Coveralls"></a></td>
+    <td><b>Coverall/apron</b> – is worn by a person to prevent his body or clothes from any types of dirt.</td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture34.jpeg"><img src="imagess/Picture34.jpeg" class="lesson-img" alt="Gloves"></a></td>
+    <td><b>Gloves</b> – are used in handling object without hurting your hands.</td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture35.jpeg"><img src="imagess/Picture35.jpeg" class="lesson-img" alt="Dust Mask"></a></td>
+    <td><b>Dust mask</b> – is used to cover the mouth and nose from tiny particles when cleaning computer peripherals.</td> 
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture36.jpeg"><img src="imagess/Picture36.jpeg" class="lesson-img" alt="Rubber Soled Shoes"></a></td>
+    <td><b>Shoes with rubber sole and rubber mat</b> – are used to avoid us from slippery</td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture29.png"><img src="imagess/Picture29.png" class="lesson-img" alt="Anti-static Wrist Wrap"></a></td>
+    <td><b>Anti-static wrist wrap</b> - It absorbs the static electricity of the material when being hold by the hands. </td>
+    </tr>
+</table>
+
+<h2 class="fade-in-section">Manufacturer's Instruction Guide</h2>
+<div class="fade-in-section">
+        <a href="imagess/Manufacturer's Instruction Guide.png"><img src="imagess/Manufacturer's Instruction Guide.png" class="lesson-img standalone-image" alt="A simple computer network diagram"></a>
+    </div>
+<h3 class="fade-in-section">This is an example of what you may see on a Manufacturer’s Instruction Guide</h3>
+
+<div class="fade-in-section">
+        <a href="imagess/How to install a wired network adapter.png"><img src="imagess/How to install a wired network adapter.png" class="lesson-img lesson-img-large"></a>
+    </div>
+
+    <div class="fade-in-section">
+        <a href="imagess/How to install a wired USB network adapter.png"><img src="imagess/How to install a wired USB network adapter.png" class="lesson-img lesson-img-large"></a>
+    </div>
+
+<hr class="fade-in-section">
+
+<h1 class="fade-in-section">Common Faults and Computer Problems</h1>
+<p class="fade-in-section">Today's computers have faster microprocessors, more memory and bigger hard 
+drives. When you think about the differences between a Pentium 4 and 386, you have to 
+conclude the improvement is astounding! But when error attacks your computer you have 
+to do something for the computers to survive. Here are some of the common faults and 
+problems that you may encounter:</p>
+
+<ol class="fade-in-section">
+    <li type="1"><b>Why computer becomes slow?</b></li>
+<br>
+    <ul>
+        <li><b>You need more memory</b></li>
+        <p>Don't overlook the obvious. Up until recently not having enough memory wasn't a 
+problem. With the price of RAM becoming very affordable, most people were filling their 
+computers with more than enough memory to do the job. If your computer is slow and it 
+has lower capacity of RAM, you need to add more memory to speed it up.</p>
+<li><b>Spyware and Viruses</b></li>
+<div class="text-image-container">
+    <div class="text-box">
+        <p><b>Spyware.</b> It is a software program that is intentionally 
+        installed on the computer by the user to monitor or spy on what 
+        the other users of the same computer is doing.</p>
+        <p>For this program to be effective, you have to keep up to date. By 
+        up to date, it means up to the minute.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture38.png"><img src="imagess/Picture38.png" class="lesson-img" alt="Spyware Icon"></a>
+    </div>
+</div>
+<div class="text-image-container">
+    <div class="text-box">
+        <p><b>Virus.</b> A software program, macro or script that has been 
+        designed to infect, destroy, modify or cause other problems with 
+        computer or software program.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture37.jpg"><img src="imagess/Picture37.jpg" class="lesson-img" alt="Computer Virus Icon"></a>
+    </div>
+</div>
+<li><b>Background Programs</b></li>
+<div class="text-image-container">
+    <div class="text-box">
+       <p>When you install new software on your computer, often times you install it to run in 
+    the background every time you start up. Most times you do this without knowing it. Look 
+    at the bottom right hand side of your screen.</p>
+    <p>If you see several icons there, you have extra programs running and stealing resources. 
+    Right click on these and see if you have the option of closing them. Many times, you can 
+    open the program and choose an option to keep these programs from starting 
+    automatically.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture39.webp"><img src="imagess/Picture39.webp" class="lesson-img" alt="Background Programs in System Tray"></a>
+    </div>
+</div>
+<li><b>Corrupted Registry</b></li>
+<div class="text-image-container">
+    <div class="text-box">
+       <p>Any changes you make to your computer effects and actually, it corrupts your registry 
+    even when you do something positive like remove spyware and you end up with a 
+    corrupted registry.</p>
+    <p>After months of corrupting your registry, it will become good. This will, in its early 
+    stages, cause your computer to slow down. In its advanced stages, it will freeze and crash 
+    and do more mysterious and troublesome things.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture40.png"><img src="imagess/Picture40.png" class="lesson-img" alt="Corrupted Registry Warning"></a>
+    </div>
+</ol>
+</div>
+    </ul>
+<b>After pressing the Power Button nothing happened</b>
+<br>
+<div class="fade-in-section">
+        <a href="imagess/After pressing the Power Button nothing happened.png"><img src="imagess/After pressing the Power Button nothing happened.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>There was a loud bang (possibly with smoke) at the back of the PC Case</b>
+    <div class="fade-in-section">
+        <a href="imagess/There was a loud bang (possibly with smoke) at the back of the PC Case.png"><img src="imagess/There was a loud bang (possibly with smoke) at the back of the PC Case.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but monitor shows no display and a sequence of beeps emits from the PC</b>
+   <div class="fade-in-section">
+        <a href="imagess/PC is on but monitor shows no display and a sequence of beeps emits from the PC.png"><img src="imagess/PC is on but monitor shows no display and a sequence of beeps emits from the PC.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but monitor shows no display and one beep emits from the PC</b>
+    <div class="fade-in-section">
+        <a href="imagess/PC is on but monitor shows no display and one beep emits from the PC.png"><img src="imagess/PC is on but monitor shows no display and one beep emits from the PC.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but there are no power and/or HDD lights on the PC case front panel</b>
+    <div class="fade-in-section">
+        <a href="imagess/PC is on but there are no power andor HDD lights on the PC case front panel.png"><img src="imagess/PC is on but there are no power andor HDD lights on the PC case front panel.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but HDD does not spin up</b>
+   <div class="fade-in-section">
+        <a href="imagess/PC is on but HDD does not spin up.png"><img src="imagess/PC is on but HDD does not spin up.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but CD-ROM shows no lights/will not eject tray</b>
+    <div class="fade-in-section">
+        <a href="imagess/PC is on but CD-ROM shows no lightswill not eject tray.png"><img src="imagess/PC is on but CD-ROM shows no lightswill not eject tray.png" class="lesson-img lesson-img-large"></a>
+    </div>
+<br>
+    <b>PC is on but the CPU fan/fans do not spin</b>
+    <div class="fade-in-section">
+        <a href="imagess/PC is on but the CPU fanfans do not spin.png"><img src="imagess/PC is on but the CPU fanfans do not spin.png" class="lesson-img lesson-img-large"></a>
+    </div>
+
+<br>
+    <b>On boot up, display shows incorrect CPU type/speed</b>
+    <div class="fade-in-section">
+        <a href="imagess/On boot up, display shows incorrect CPU typespeed.png"><img src="imagess/On boot up, display shows incorrect CPU typespeed.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <b>On boot up, display shows incorrect RAM total</b>
+     <div class="fade-in-section">
+        <a href="imagess/On boot up, display shows incorrect RAM total.png"><img src="imagess/On boot up, display shows incorrect RAM total.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <b>On boot up, display shows - FDD/Keyboard/Mouse not found (or similar)</b>
+    <div class="fade-in-section">
+        <a href="imagess/On boot up, display shows - FDDKeyboardMouse not found (or similar).png"><img src="imagess/On boot up, display shows - FDDKeyboardMouse not found (or similar).png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <b>The monitor shows no picture</b>
+     <div class="fade-in-section">
+        <a href="imagess/The monitor shows no picture.png"><img src="imagess/The monitor shows no picture.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <b>Computer displays limited colors.</b>
+    <div class="fade-in-section">
+        <a href="imagess/Computer displays limited colors-Signs of Video Display Troubles.png"><img src="imagess/Computer displays limited colors-Signs of Video Display Troubles.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <b>Signs of Video Display Troubles</b>
+    <p>If your screen is completely white or gray and you hear buzzing noises, this could
+indicate video card troubles. Before you panic, make sure all cables are secured from 
+monitor to CPU. Try using another power cord for the monitor to see if this may be the 
+problem.</p>
+<p>If screen appears distorted around the edges and the color does not look right, you 
+may have incorrect display adapters. Select Start, Settings, and Control Panel. Double click 
+on System Icon and select Device Manager. You will see a listing of devices. Double click 
+on Display adapters to view the type. If there is a yellow exclamation point next to device, 
+there is a conflict. To view conflicts for a certain device, click on the device, select 
+properties, and select the general tab. There should be a description of the device and 
+why it is not working properly.</p>
+<br>
+     <b>Printer Does Not Print.</b>
+     <div class="fade-in-section">
+        <a href="imagess/Printer Does Not Print..png"><img src="imagess/Printer Does Not Print..png" class="lesson-img lesson-img-large"></a>
+    </div>
+     </ul>
+</ol>
+
+<hr class="fade-in-section">
+
+<h2 class="fade-in-section">Computer Networking Configuration</h2>
+<p class="fade-in-section">A network consists of two or more computers that are linked in order to share 
+resources (such as printers and CD-ROMs), exchange files, or allow electronic 
+communications. The computers on a network may be linked through cables, telephone 
+lines, radio waves, satellites, or infrared light beams.</p>
+
+<p class="fade-in-section">The three basic types of networks include:</p>
+<ul class="fade-in-section">
+    <li>Local Area Network (LAN)</li>
+    <li>Metropolitan Area Network (MAN)</li>
+    <li>Wide Area Network (WAN)</li>
+</ul>
+<h3 class="fade-in-section">Advantages of Installing a Network</h3>
+<ul class="fade-in-section">
+    <li><b>Speed.</b> Networks provide a very rapid method for sharing and transferring files. 
+Without a network, files are shared by copying them to floppy disks, then carrying 
+or sending the disks from one computer to another. This method of transferring 
+files (referred to as sneaker-net) is very time-consuming.</li>
+   <li><b>Cost.</b> Network cable versions of many popular software programs are available at 
+considerable savings when compared to buying individually licensed copies. Besides 
+monetary savings, sharing a program on a network allows for easier upgrading of 
+the program. The changes have to be done only once, on the file server, instead of 
+on all the individual workstations.</li>
+   <li><b>Security.</b> Files and programs on a network can be designated as "copy inhibit," so 
+that you do not have to worry about illegal copying of programs. Also, passwords 
+can be established for specific directories to restrict access to authorized users.</li>
+   <li><b>Centralized Software Management.</b> One of the greatest benefits of installing a 
+network is the fact that all of the software can be loaded on one computer (the file 
+server). This eliminates that need to spend time and energy installing updates and 
+tracking files on independent computers throughout the building.</li>
+   <li><b>Resource Sharing.</b> Sharing resources is another area in which a network exceeds 
+stand-alone computers. Most establishments cannot afford enough laser printers, 
+fax machines, modems, scanners, and CD-ROM players for each computer. 
+However, if these or similar peripherals are added to a network, they can be shared 
+by many users.</li>
+   <li><b>Electronic Mail.</b> The presence of a network provides the hardware necessary to 
+install an e-mail system. E-mail aids in personal and professional communication for 
+all school personnel, and it facilitates the dissemination of general information to 
+the entire school staff. Electronic mail on a LAN can enable students to 
+communicate with teachers and peers at their own school. If the LAN is connected 
+to the Internet, students can communicate with others throughout the world</li>
+   <li><b>Flexible Access.</b> School networks allow students to access their files from 
+computers throughout the school. Students can begin an assignment in their 
+classroom, save part of it on a public access area of the network, and then go to the 
+media center after school to finish their work. Students can also work cooperatively 
+through the network.</li>
+    <li><b>Workgroup Computing.</b> Workgroup software (such as Microsoft BackOffice) allows 
+many users to work on a document or project concurrently. For example, educators 
+located at various schools within a county could simultaneously contribute their 
+ideas about new curriculum standards to the same document and spreadsheets.</li>
+</ul>
+
+<h3 class="fade-in-section">Disadvantages of Installing a School Network</h3>
+<ul class="fade-in-section">
+    <li><b>Expensive to Install.</b> Although a network will generally save money over time, the 
+initial costs of installation can be prohibitive. Cables, network cards, and software 
+are expensive, and the installation may require the services of a technician.</li>
+<li><b>Requires Administrative Time.</b> Proper maintenance of a network requires 
+considerable time and expertise. Many schools have installed a network, only to 
+find that they did not budget for the necessary administrative support. </li>
+<li><b>File Server May Fail.</b> Although a file server is no more susceptible to failure than 
+any other computer, when the files server "goes down," the entire network may 
+come to a halt. When this happens, the entire school may lose access to necessary 
+programs and files. </li>
+<li><b>Cables May Break.</b> Some of the configurations are designed to minimize the 
+inconvenience of a broken cable; with other configurations, one broken cable can 
+stop the entire network.</li>
+</ul>
+
+<h3 class="fade-in-section">What is a Protocol?</h3>
+<p class="fade-in-section">A protocol is a set of rules that governs the communications between computers on 
+a network. These rules include guidelines that regulate the following characteristics of a 
+network: access method, allowed physical topologies, types of cabling, and speed of data 
+transfer.</p>
+<p class="fade-in-section">The most common protocols are:</p>
+<ul class="fade-in-section">
+    <li>Ethernet</li>
+    <li>Local Talk</li>
+    <li>Token Ring</li>
+    <li>ATM</li>
+</ul>
+<h3 class="fade-in-section">What is Networking Hardware</h3>
+<p class="fade-in-section">Networking hardware includes all computers, peripherals, interface cards and other 
+equipment needed to perform data-processing and communications within the network. 
+CLICK on the terms below to learn more about those pieces of networking hardware.</p>
+<div class="fade-in-section">
+    <a href="imagess/Picture41.png"><img src="imagess/Picture41.png" class="lesson-img standalone-image" alt="Networking Hardware Collage"></a>
+</div>
+<p class="fade-in-section">This section provides information on the following components</p>
+<ul class="fade-in-section">
+    <lI>File Servers </li>
+<lI> Workstations </li>
+<lI> Network Interface Cards </li>
+<lI> Switches </li>
+<lI> Repeaters </li>
+<lI> Bridges </li>
+<lI> Routers</li>
+</ul>
+
+<h3 class="fade-in-section">File Servers</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+   <p>A file server stands at the heart of most networks. It is a very fast computer with a 
+large amount of RAM and storage space, along with a fast network interface card. The 
+network operating system software resides on this computer, along with any software 
+applications and data files that need to be shared.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture42.jpeg"><img src="imagess/Picture42.jpeg" class="lesson-img" alt="File Server"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Workstations</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+  <p>All of the user computers connected to a network are called workstations. A typical 
+workstation is a computer that is configured with a network interface card, networking 
+software, and the appropriate cables. Workstations do not necessarily need floppy disk 
+drives because files can be saved on the file server. Almost any computer can serve as a 
+network workstation.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture43.jpeg"><img src="imagess/Picture43.jpeg" class="lesson-img" alt="Computer Workstation"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Network Interface Cards</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>The network interface card (NIC) provides the physical connection between the 
+network and the computer workstation. Most NICs are internal, with the card fitting into 
+an expansion slot inside the computer. Some computers, such as Mac Classics, use external 
+boxes which are attached to a serial port or a SCSI port. Laptop computers can now be 
+purchased with a network interface card built-in or with network cards that slip into a 
+PCMCIA slot. Network interface cards are a major factor in determining the speed and 
+performance of a network. It is a good idea to use the fastest network card available for 
+the type of workstation you are using.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture44.jpeg"><img src="imagess/Picture44.jpeg" class="lesson-img" alt="Network Interface Card (NIC)"></a>
+    </div>
+</div>
+
+
+<h3 class="fade-in-section">Switch</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>A concentrator is a device that provides a central connection point for cables from 
+workstations, servers, and peripherals. In a star topology, twisted-pair wire is run from 
+each workstation to a central switch/hub. Most switches are active, that is they electrically
+amplify the signal as it moves from one device to another. Switches no longer broadcast 
+network packets as hubs did in the past, they memorize addressing of computers and send 
+the information to the correct location directly. Switches are:</p>
+<ul>
+    <li>Usually configured with 8, 12, or 24 RJ-45 ports</li>
+    <li>Often used in a star or star-wired ring topology</li>
+    <li>Sold with specialized software for port management</li>
+    <li>Also called hubs</li>
+    <li>Usually installed in a standardized metal rack that also may store net modems, 
+bridges, or routers</li>
+</ul>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture45.jpeg"><img src="imagess/Picture45.jpeg" class="lesson-img" alt="Network Switch"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Repeater</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>Since a signal loses strength as it passes along a cable, it is often necessary to boost 
+the signal with a device called a repeater. The repeater electrically amplifies the signal it 
+receives and rebroadcasts it. Repeaters can be separate devices or they can be 
+incorporated into a concentrator. They are used when the total length of your network 
+cable exceeds the standards set for the type of cable being used.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture46.jpeg"><img src="imagess/Picture46.jpeg" class="lesson-img" alt="Network Repeater"></a>
+    </div>
+</div>
+
+
+<h3 class="fade-in-section">Bridges</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>A bridge is a device that allows you to segment a large network into two smaller, 
+more efficient networks. If you are adding to an older wiring scheme and want the new 
+network to be up-to-date, a bridge can connect the two</p>
+<p>A bridge monitors the information traffic on both sides of the network so that it can 
+pass packets of information to the correct location. Most bridges can "listen" to the 
+network and automatically figure out the address of each computer on both sides of the 
+bridge. The bridge can inspect each message and, if necessary, broadcast it on the other 
+side of the network.</p>
+<p>The bridge manages the traffic to maintain optimum performance on both sides of 
+the network. You might say that the bridge is like a traffic cop at a busy intersection during 
+rush hour. It keeps information flowing on both sides of the network, but it does not allow 
+unnecessary traffic through. Bridges can be used to connect different types of cabling, or 
+physical topologies. They must, however, be used between networks with the same 
+protocol.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture47.png"><img src="imagess/Picture47.png" class="lesson-img" alt="Network Bridge"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Routers</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>A router translates information from one network to another; it is similar to a super 
+intelligent bridge. Routers select the best path to route a message, based on the 
+destination address and origin. The router can direct traffic to prevent head-on collisions, 
+and is smart enough to know when to direct traffic along back roads and shortcuts</p>
+<p>If you have a school LAN that you want to connect to the Internet, you will need to 
+purchase a router. In this case, the router serves as the translator between the information 
+on your LAN and the Internet. It also determines the best route to send the data over the 
+Internet. Routers can:</p>
+<ul>
+    <li>Direct signal traffic efficiently</li>
+    <li>Route messages between any two protocols</li>
+    <li>Route messages between linear bus, star, and star-wired ring topologies</li>
+    <li>Route messages across fiber optic, coaxial, and twisted-pair cabling</li>
+</ul>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture48.jpeg"><img src="imagess/Picture48.jpeg" class="lesson-img" alt="Network Router"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">What is Network Cabling?</h3>
+ <p class="fade-in-section">Cable is the medium through which information usually moves from one network 
+device to another. There are several types of cable which are commonly used with LANs. In 
+some cases, a network will utilize only one type of cable, other networks will use a variety 
+of cable types. The type of cable chosen for a network is related to the network's topology, 
+protocol, and size. Understanding the characteristics of different types of cable and how 
+they relate to other aspects of a network is necessary for the development of a successful 
+network.</p>
+<p class="fade-in-section">The following sections discuss the types of cables used in networks and other related 
+topics.</p>
+<ul class="fade-in-section">
+    <li>Unshielded Twisted Pair (UTP) Cable</li>
+    <li>Shielded Twisted Pair (STP) Cable</li>
+    <li>Coaxial Cable</li>
+    <li>Fiber Optic Cable</li>
+    <li>Wireless LANs</li>
+</ul>
+    <div class="fade-in-section">
+       <a href="imagess/Picture49.webp"><img src="imagess/Picture49.webp" class="lesson-img standalone-image" alt="Types of Network Cables"></a>
+    </div>
+
+<h3 class="fade-in-section">Unshielded Twisted Pair (UTP) Cable</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>Twisted pair cabling comes in two varieties: shielded and unshielded. Unshielded 
+twisted pair (UTP) is the most popular and is generally the best option for school networks 
+(See fig. 1)</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture50.jpeg"><img src="imagess/Picture50.jpeg" class="lesson-img" alt="Unshielded Twisted Pair (UTP)"></a>
+       <div style="text-align: center;">Unshielded Twisted Pair (UTP)</div>
+    </div>
+</div>
+    <h4 class="fade-in-section">Categories of Unshielded Twisted Pair</h4>
+<table class="fade-in-section">
+    <tr>
+    <th>Type</th>
+    <th>Use</th>
+    </tr>
+    <tr>
+        <td>Category 1</td>
+         <td>Voice Only (Telephone Wire)</td>
+    </tr>
+    <tr>
+        <td>Category 2</td>
+         <td>Data to 4 Mbps (Local Talk)</td>
+    </tr>  
+    <tr>  
+        <td>Category 3</td>
+      <td>Data to 10 Mbps (Ethernet)</td>
+    </tr>
+    <tr>
+        <td>Category 4</td>
+         <td>Data to 20 Mbps (16 Mbps Token Ring)</td>
+    </tr>
+    <tr>
+        <td>Category 5</td>
+        <td>Data to 100 Mbps (Fast Ethernet)</td>
+    </tr>
+</table>
+
+<h3 class="fade-in-section">Unshielded Twisted Pair Connector</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>The standard connector for unshielded twisted pair cabling is an RJ-45 connector. 
+This is a plastic connector that looks like a large telephone-style connector. A slot allows 
+the RJ-45 to be inserted only one way. RJ stands for Registered Jack, implying that the 
+connector follows a standard borrowed from the telephone industry. This standard 
+designates which wire goes with each pin inside the connector.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture51.png"><img src="imagess/Picture51.png" class="lesson-img" alt="RJ-45 Connector"></a>
+    <div style="text-align: center;"><p>RJ-45 Connector</p></div>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Shielded Twisted Pair (STP) Cable</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>A disadvantage of UTP is that it may be susceptible to radio and electrical frequency 
+interference. Shielded twisted pair (STP) is suitable for environments with electrical 
+interference; however, the extra shielding can make the cables quite bulky. Shielded 
+twisted pair is often used on networks using Token Ring topology</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture52.jpeg"><img src="imagess/Picture52.jpeg" class="lesson-img" alt="Shielded Twisted Pair (STP)"></a>
+    <div style="text-align: center;">Shielded Twisted Pair (STP)</div>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Coaxial Cable</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>Coaxial cabling has a single copper conductor at its center. A plastic layer provides 
+insulation between the center conductor and a braided metal shield. The metal shield 
+helps to block any outside interference from fluorescent lights, motors, and other 
+computers.</p>
+<p>Although coaxial cabling is difficult to install, it is highly resistant to signal 
+interference. In addition, it can support greater cable lengths between network devices 
+than twisted pair cable. The two types of coaxial cabling are thick coaxial and thin coaxial.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture53.jpeg"><img src="imagess/Picture53.jpeg" class="lesson-img" alt="Coaxial Cable"></a>
+    <div style="text-align: center;">Coaxial Cable</div>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Wireless LAN's</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>Not all networks are connected with cabling; some networks are wireless. Wireless 
+LANs use high frequency radio signals, infrared light beams, or lasers to communicate 
+between the workstations and the file server or hubs. Each workstation and file server on a 
+wireless network has some sort of transceiver/antenna to send and receive the data. 
+Information is relayed between transceivers as if they were physically connected. For 
+longer distance, wireless communications can also take place through cellular telephone 
+technology, microwave transmission, or by satellite.</p>
+<p>Wireless networks are great for allowing laptop computers or remote computers to 
+connect to the LAN. Wireless networks are also beneficial in older buildings where it may 
+be difficult or impossible to install cables.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture54.png"><img src="imagess/Picture54.png" class="lesson-img" alt="Wireless LAN Diagram"></a>
+    </div>
+</div>
+
+<h2 class="fade-in-section">What is a Network Operating System?</h2>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+ <p>Unlike operating systems, such as DOS and Windows, that are designed for single 
+users to control one computer, network operating systems (NOS) coordinate the activities 
+of multiple computers across a network. The network operating system acts as a director 
+to keep the network running smoothly.</p>
+<p>The two major types of network operating systems are:</p>
+<ul>
+    <li>Peer to Peer</li>
+    <li>Client/Server</li>
+</ul>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture55.png"><img src="imagess/Picture55.png" class="lesson-img" alt="Network Operating System Concept"></a>
+    </div>
+</div>
+
+<h3 class="fade-in-section">Peer to Peer</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+<p>Peer-to-peer network operating systems allow users to share resources and files 
+located on their computers and to access shared resources found on other computers. 
+However, they do not have a file server or a centralized management source. In a peer to peer network, all computers are considered equal; they all have the same abilities to use 
+the resources available on the network. Peer-to-peer networks are designed primarily for 
+small to medium local area networks. AppleShare and Windows for Workgroups are 
+examples of programs that can function as peer-to-peer network operating systems</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture56.png"><img src="imagess/Picture56.png" class="lesson-img" alt="Peer-to-Peer Network"></a>
+    </div>
+</div>
+
+
+ <div class="fade-in-section">
+        <a href="imagess/P2PNETWORK.png"><img src="imagess/P2PNETWORK.png" class="lesson-img standalone-image"></a>
+    </div>
+
+<h3 class="fade-in-section">Client/Server</h3>
+<div class="text-image-container fade-in-section">
+    <div class="text-box">
+<p>Client/server network operating systems allow the network to centralize functions 
+and applications in one or more dedicated file servers. The file servers become the heart of 
+the system, providing access to resources and providing security. Individual workstations 
+(clients) have access to the resources available on the file servers. The network operating 
+system provides the mechanism to integrate all the components of the network and allow 
+multiple users to simultaneously share the same resources irrespective of physical location. 
+Novell Netware and Windows 2000 Server are examples of client/server network operating 
+systems.</p>
+    </div>
+    <div class="image-box">
+       <a href="imagess/Picture57.png"><img src="imagess/Picture57.png" class="lesson-img" alt="Client/Server Network"></a>
+    </div>
+</div>
+
+<div class="fade-in-section">
+        <a href="imagess/Client-Server.png"><img src="imagess/Client-Server.png" class="lesson-img standalone-image"></a>
+    </div>
+
+<h2 class="fade-in-section">Network Cabling Configuration</h2>
+<h3 class="fade-in-section">UTP Cable</h3>
+<p class="fade-in-section">A UTP cable (category 5) is one of the most popular LAN cables. This cable consists 
+of 4 twisted pairs of metal wires (that means there are 8 wires in the cable). Adding RJ45 
+connectors at both ends of the UTP cable it becomes a LAN cable they usually use.</p>
+
+<h3 class="fade-in-section">Preparation</h3>
+<p class="fade-in-section">You Need:</p>
+<table class="materials-table fade-in-section">
+    <tr>
+    <td><a href="imagess/Picture58.png"><img src="imagess/Picture58.png" class="lesson-img" alt="UTP Cable"></a></td>
+    <td><b>UTP Cable</b></td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture57.jpeg"><img src="imagess/Picture57.jpeg" class="lesson-img" alt="Crimping Tool"></a></td>
+    <td><b>Crimping Tool</b></td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture59.jpeg"><img src="imagess/Picture59.jpeg" class="lesson-img" alt="RJ-45 Connector"></a></td>
+    <td><b>RJ-45</b></td>
+    </tr>
+    <tr>
+     <td><a href="imagess/Picture60.jpeg"><img src="imagess/Picture60.jpeg" class="lesson-img" alt="Cutter"></a></td>
+    <td><b>Cutter</b></td> 
+</table>
+
+<h3 class="fade-in-section">Watch: How to Make UTP Cable</h3>
+    <video controls width="100%" class="fade-in-section">
+      <source src="videos/vid2.mp4" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+
+<h3 class="fade-in-section">Making Cable</h3>
+<p class="fade-in-section">Follow the steps below:</p>
+<ol type="1" class="fade-in-section">
+  <li> Remove the outmost vinyl shield for 12mm at one end of the cable (we call this side 
+A-side). </li>
+<li>Arrange the metal wires in parallel (refer the each section's wire arrangement 
+table). Don't remove the shield of each metal line. </li>
+<li>Insert the metal wires into RJ45 connector on keeping the metal wire arrangement. </li>
+<li>Set the RJ45 connector (with the cable) on the pliers, and squeeze it tightly.</li> 
+<li>Make the other side of the cable (we call this side B-side) in the same way. </li>
+<li>After you made it, you don't need to take care of the direction of the cable. (Any 
+cable in this page is directionless --- that means you can set either end of the cable 
+to either device.)</li>
+</ol>
+
+<h3 class="fade-in-section">How to see the wire arrangement</h3>
+<p class="fade-in-section">Take the UTP cable with your left hand and a RJ45 connector with your right hand. 
+Hold the RJ45 connector in the way you can see the contact metal face of the RJ45 
+connector.</p>
+
+<p class="fade-in-section">The tables below are for the case where the UTP cable consists of green/green-white, 
+orange/orange-white, blue/blue-white, brown/brown-white twisted pairs.</p>
+<div class="fade-in-section">
+       <a href="imagess/arrange.png"><img src="imagess/arrange.png" class="lesson-img standalone-image" alt="UTP Wire Arrangement Diagram 1"></a>
+</div>
+<div class="fade-in-section">
+       <a href="imagess/arrange1.png"><img src="imagess/arrange1.png" class="lesson-img standalone-image" alt="UTP Wire Arrangement Diagram 2"></a>
+</div>
+<h3 class="fade-in-section">10 Base T / 100 Base T Straight</h3>
+<p class="fade-in-section">10BaseT and 100BaseT are most common mode of LAN. You can use UTP category-
+5 cable for both mode. (You can use UTP category-3 cable for 10BaseT, in which there are 
+only 3 wires inside the cable.)</p>
+<p class="fade-in-section">A straight cable is used to connect a computer to a hub. You can use it to connect 2 hubs in the case one of the hubs has an uplink port (and you use normal port on the other 
+hub).</p>
+    
+<table class="fade-in-section">
+    <tr>
+    <th>Pin ID</th>
+    <th>Side A</th>
+    <th>Side B</th>
+    </tr>
+    <tr>
+        <td>1</td>
+         <td>orange-white</td>
+         <td>orange-white</td>
+    </tr>
+    <tr>
+        <td>2</td>
+         <td>orange</td>
+         <td>orange</td>
+    </tr>  
+    <tr>  
+        <td>3</td>
+      <td>green-white</td>
+      <td>green-white</td>
+    </tr>
+    <tr>
+        <td>4</td>
+         <td>blue</td>
+         <td>blue</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td>blue-white</td>
+        <td>blue-white</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>green</td>
+        <td>green</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>brown-white</td>
+        <td>brown-white</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>brown</td>
+        <td>brown</td>
+    </tr>
+</table>
+<br>
+<div class="fade-in-section">
+       <a href="imagess/Picture61.jpeg"><img src="imagess/Picture61.jpeg" class="lesson-img standalone-image" alt="Straight Through Cable Diagram"></a>
+</div>
+
+<h3 class="fade-in-section">10 Base T / 100 Base T Cross</h3>
+<p class="fade-in-section">A cross cable for 10BaseT and 100BaseT is used to connect 2 computers directly 
+(with ONLY the UTP cable). It is also used when you connect 2 hubs with a normal port on 
+both hubs. (In other words, the cross cable is used relatively in a rare case.)</p>
+<table class="fade-in-section">
+    <tr>
+    <th>Pin ID</th>
+    <th>Side A</th>
+    <th>Side B</th>
+    </tr>
+    <tr>
+        <td>1</td>
+         <td>orange-white</td>
+         <td>green-white</td>
+    </tr>
+    <tr>
+        <td>2</td>
+         <td>orange</td>
+         <td>green</td>
+    </tr>  
+    <tr>  
+        <td>3</td>
+      <td>green-white</td>
+      <td>orange-white</td>
+    </tr>
+    <tr>
+        <td>4</td>
+         <td>blue</td>
+         <td>blue</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td>blue-white</td>
+        <td>blue-white</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>green</td>
+        <td>orange</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>brown-white</td>
+        <td>brown-white</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>brown</td>
+        <td>brown</td>
+    </tr>
+</table>
+
+<hr class="fade-in-section">
+
+<h1 class="fade-in-section">How to Configure a Peer Network in Windows 10/11</h1>
+<p class="fade-in-section">To configure a peer-to-peer network in Windows 10 for your Computer Systems Servicing (CSS) class, you will set up a workgroup to allow computers to share resources directly with each other. 
+    This process involves connecting the computers, configuring network settings, and enabling sharing options. </p>
+<h3 class="fade-in-section">Pre-Requisites</h3>
+<ul class="fade-in-section">
+    <li><b>Physical connection:</b> Connect all computers to the same network using either a switch and Ethernet cables or a wireless router.</li>
+    <li><b>Unique IP addresses:</b> Ensure each computer has a unique IP address within the same subnet. You can either let a router automatically assign IP addresses (DHCP) or set them manually (static). </li>
+</ul>
+
+<h2 class="fade-in-section">Watch: Configure a Peer Network in Windows 10/11</h2>
+    <video controls width="100%" class="fade-in-section">
+      <source src="videos/vid1.mp4" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+
+<h2 class="fade-in-section">Procedure</h2>
+<h3 class="fade-in-section">Step 1: Set up the workgroup</h3>
+<p class="fade-in-section">A workgroup organizes all the computers in your peer-to-peer network. 
+    Every computer must have the exact same workgroup name. </p>
+<ol type="1" class="fade-in-section">
+    <li>Press the Windows key + R, type sysdm.cpl, and press Enter to open System Properties.</li>
+    <li>Go to the Computer Name tab and click the Change button.</li>
+    <li>In the "Computer Name/Domain Changes" window, give each computer a unique name (e.g., CSS-PC1, CSS-PC2).</li>
+    <li>Enter the same workgroup name for all computers (e.g., CSSLAB).</li>
+    <li>Click OK and restart your computer when prompted. 
+</li>
+</ol>
+<div class="fade-in-section">
+       <a href="imagess/Picture62.png"><img src="imagess/Picture62.png" class="lesson-img standalone-image" alt="Windows System Properties"></a>
+</div>
+
+<h3 class="fade-in-section">Step 2: Configure advanced sharing settings</h3>
+<p class="fade-in-section">This step enables network discovery and file and printer sharing, 
+    which are essential for peer-to-peer networking. </p>
+<ol type="1" class="fade-in-section">
+    <li>Go to Start > Settings > Network & Internet.</li>
+    <li>Click Sharing options (or Advanced sharing settings) on the right side of the window.</li>
+    <li>In the "Advanced sharing settings" window, expand the Private profile section.</li>
+    <li>Select the following options:</li>
+    <ul>
+        <li>Turn on network discovery</li>
+        <li>Turn on file and printer sharing</li>
+        <li>Expand the All Networks profile section.
+For easier access, select Turn off password protected sharing. This allows network users to access shared folders without needing a password.
+ Note: In a school or public setting, only do this under instructor guidance for security reasons.</li>
+    </ul>
+    <li>Click Save Changes</li>
+</ol>
+<div class="fade-in-section">
+       <a href="imagess/Picture63.png"><img src="imagess/Picture63.png" class="lesson-img standalone-image" alt="Windows Advanced Sharing Settings"></a>
+</div>
+  </div>
+ </div>
+  <button id="backToTopBtn" class="back-to-top" onclick="scrollToTop()" title="Go to top">
+  <span class="arrow-up">▲</span>
+</button>
+<script>
+    // --- Dark Mode Toggle ---
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const themeToggle = document.querySelector('.theme-toggle');
+        if (themeToggle) {
+            themeToggle.textContent = newTheme === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode';
+        }
+    }
+
+     // --- Back to Lessons ---
+    function backToLessons() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=lessons'; 
+    }
+
+    function backToDashboard() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=dashboard'; 
+    }
+
+
+    // --- Back to Top Button ---
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+        if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    });
+
+    function scrollToTop() {
+        document.body.scrollTop = 0; 
+        document.documentElement.scrollTop = 0;
+    }
+
+    // --- Progress Bar Logic ---
+    window.addEventListener('scroll', updateProgressBar);
+    function updateProgressBar() {
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (scrollTop / scrollHeight) * 100;
+        document.getElementById("progress-bar").style.width = scrolled + "%";
+    }
+
+    // --- Fade-in on Scroll Logic ---
+    document.addEventListener("DOMContentLoaded", () => {
+        const faders = document.querySelectorAll('.fade-in-section');
+        
+        // --- UPDATED: Options are less aggressive for better mobile performance ---
+        const appearOptions = {
+            threshold: 0.05, // Trigger when 5% of the element is visible
+            rootMargin: "0px 0px -20px 0px" // Trigger 20px before it's fully in view
+        };
+
+        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    });
+</script>
+</body>
+</html>

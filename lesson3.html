@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lesson 3: Network Testing and Documentation</title>
+  <style>
+    :root {
+    /* --- DARK THEME --- */
+    /* Dominant Color (60%): Dark Forest Green */
+    --primary-bg: #223324;
+    
+    /* Secondary Colors (30%): Muted Greens */
+    --secondary-bg: #344E41;
+    --card-bg: #344E41;
+    --text-primary: #DAD7CD; /* Light pastel text */
+    --text-secondary: #A3B18A;
+    --glass-bg: rgba(52, 78, 65, 0.1);
+    --glass-border: rgba(163, 177, 138, 0.1);
+
+    /* Accent Color (10%): Soft Leafy Green */
+    --accent: #A3B18A;
+    --accent-hover: #B7C4A1;
+    --accent-text: #223324; /* Dark text on accent bg */
+
+    /* Utility Colors */
+    --success: #48bb78;
+    --warning: #f59e0b;
+    --gradient: linear-gradient(135deg, #A3B18A 0%, #73A942 100%);
+}
+
+[data-theme="light"] {
+    /* --- LIGHT THEME --- */
+    /* Dominant Color (60%): Light Pastel Green */
+    --primary-bg: #F7F9F7;
+    
+    /* Secondary Colors (30%): Soft Leafy Greens */
+    --secondary-bg: #D8EAD3;
+    --card-bg: #ffffff;
+    --text-primary: #223324; /* Dark forest green text */
+    --text-secondary: #344E41;
+    
+    /* Accent Color (10%): Natural Medium Green */
+    --accent: #73A942;
+    --accent-hover: #86C252;
+    --accent-text: #F7F9F7; /* Light text on accent bg */
+
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--primary-bg);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 50px;
+    overflow-x: hidden; /* To prevent horizontal scrollbar caused by initial transform */
+}
+
+.theme-toggle {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.theme-toggle:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    transform: translateY(-2px);
+}
+
+
+
+/* ---------- LESSON WRAPPER ---------- */
+.lesson-wrapper {
+    background: var(--card-bg); 
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lesson-wrapper:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- LESSON CONTENT ---------- */
+.lesson-content-area h1 {
+    font-size: 1.8rem; /* readable main heading */
+    color: var(--accent);
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    font-weight: 700;
+}
+
+.lesson-content-area h2 {
+    font-size: 1.4rem; /* readable subheading */
+    margin: 18px 0 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.lesson-content-area h3 {
+    font-size: 1.2rem; /* step headings or sub-subsections */
+    margin: 15px 0 10px;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.lesson-content-area p,
+.lesson-content-area ul,
+.lesson-content-area ol {
+    font-size: 1rem; /* comfortable paragraph text */
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+.lesson-content-area ul,
+.lesson-content-area ol {
+    padding-left: 25px;
+}
+
+.lesson-content-area li {
+    margin-bottom: 6px;
+}
+
+.lesson-content-area iframe,
+.lesson-content-area video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 15px auto;
+    border-radius: 12px;
+}
+
+/* Base responsive image style */
+.lesson-img {
+    max-width: 100%;
+    height: auto;
+    display: block; /* Use block for better margin control */
+    margin: 15px auto; /* Center the image */
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+.lesson-img:hover {
+    transform: scale(1.03);
+}
+
+/* ---------- IMAGE & LAYOUT ORGANIZATION ---------- */
+
+.standalone-image {
+    max-width: 700px;
+}
+
+.text-image-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.text-image-container .text-box {
+    flex: 2;
+    min-width: 250px;
+}
+
+.text-image-container .image-box {
+    flex: 1;
+    min-width: 200px;
+    text-align: center;
+}
+
+.text-image-container .lesson-img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+}
+
+.materials-table {
+    margin: 25px 0;
+}
+.materials-table td {
+    vertical-align: middle;
+    padding: 15px;
+}
+.materials-table td:first-child {
+    width: 200px;
+    text-align: center;
+}
+.materials-table .lesson-img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+
+/* ---------- MODERN LESSON BUTTONS ---------- */
+.lesson-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    justify-content: flex-start;
+}
+
+.lesson-buttons a, .lesson-buttons button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    color: white;
+    background: var(--gradient);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+}
+
+.lesson-buttons a:hover, .lesson-buttons button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+.lesson-buttons .back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lesson-buttons .back-btn:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+}
+
+/* ---------- RESPONSIVE ADJUSTMENTS ---------- */
+@media (max-width: 768px) {
+    .lesson-wrapper { padding: 20px; }
+    .lesson-content-area h1 { font-size: 1.6rem; }
+    .lesson-content-area h2 { font-size: 1.3rem; }
+    .lesson-content-area h3 { font-size: 1.1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 0.95rem; }
+    .text-image-container { flex-direction: column; }
+
+    table, thead, tbody, th, td, tr { display: block; }
+    table tr {
+        margin-bottom: 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+    }
+    table td {
+        border-bottom: none;
+        text-align: center;
+    }
+    .materials-table td,
+    .materials-table td:first-child {
+        width: auto;
+        text-align: center !important;
+    }
+    .materials-table .lesson-img { margin-bottom: 10px; }
+}
+
+@media (max-width: 480px) {
+    body { padding: 15px; }
+    .lesson-wrapper { padding: 15px; }
+    .lesson-content-area h1 { font-size: 1.4rem; }
+    .lesson-content-area h2 { font-size: 1.15rem; }
+    .lesson-content-area h3 { font-size: 1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 1rem; }
+    .lesson-buttons { flex-direction: column; gap: 10px; }
+
+    .lesson-img,
+    .standalone-image {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+    .text-image-container .lesson-img {
+        height: 200px;
+        object-fit: cover;
+    }
+    .materials-table .lesson-img {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+
+ /* Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.back-to-top:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.arrow-up { display: block; line-height: 1; }
+
+@media (max-width: 768px) {
+  .back-to-top { width: 45px; height: 45px; font-size: 16px; bottom: 15px; right: 15px; }
+}
+
+/* --- PROGRESS BAR & ANIMATION STYLES --- */
+#progress-container {
+  width: 100%;
+  height: 8px;
+  background-color: var(--glass-bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  transition: background-color 0.3s;
+}
+
+#progress-bar {
+  height: 100%;
+  background-color: var(--accent);
+  width: 0%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.1s linear;
+}
+
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  will-change: opacity, transform;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+  </style>
+</head>
+<body data-theme="dark">
+ <!-- Progress Bar HTML -->
+ <div id="progress-container">
+    <div id="progress-bar"></div>
+ </div>
+
+ <div class="lesson-wrapper">
+    <div class="lesson-content-area">
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <div class="lesson-buttons fade-in-section">
+            <button class="back-btn" onclick="backToLessons()">← Back to Lessons</button>
+            <button class="back-btn" onclick="backToDashboard()">🏠Home</button>
+        </div>
+        <div class="lesson-buttons fade-in-section">
+            <a href="lesson2.html">Previous Lesson</a>
+            <a href="activityL03.html">Activity 1</a>
+            <a href="ActivityL3.html">Activity 2</a>
+            <a href="quiz3.html">Take Quiz</a>
+        </div>
+        <h1 class="fade-in-section">Lesson 3: Network Testing and Documentation</h1>
+        <h2 class="fade-in-section">Specific Learning Objective</h2>
+        <p class="fade-in-section">Students will be able to:</p>
+        <ul class="fade-in-section">
+            <li>Explain the steps in sharing files, folders, and printers over a LAN, and identify ways to verify if a network connection is working properly.</li>
+            <li>Perform file and printer sharing, access shared resources from other computers, and apply troubleshooting techniques such as ping testing and network checking.</li>
+            <li>Value the importance of following OHS and standard operating procedures carefully while setting up, testing, and troubleshooting the LAN connection.</li>
+        </ul>
+        <p class="fade-in-section">Now to check if the LAN connection is really working, you must try to share your resources and accessed shared resources of other computer. Make sure that you follow the standard operating procedures in configuring network to achieve successful operation. </p>
+        <h2 class="fade-in-section">Share files and folders</h2>
+        <p class="fade-in-section">After configuring your workgroup, you can designate specific files or folders to share with other computers. </p>
+        <ol type="1" class="fade-in-section">
+            <li>Right-click the folder you want to share and select Properties.</li>
+            <li>Go to the Sharing tab and click Share.</li>
+            <li>Click the dropdown menu, select Everyone, and click Add.</li>
+            <li>Set the permission level to Read/Write to allow others to view and edit files.</li>
+            <li>Click Share.</li>
+            <li>Make a note of the network path shown (e.g., \\COMPUTERNAME\SharedFolder) and click Done. </li>
+        </ol>
+        <div class="fade-in-section">
+            <a href="imagess/Picture64.png"><img src="imagess/Picture64.png" class="lesson-img standalone-image" alt="Windows File Sharing Properties"></a>
+        </div>
+
+        <h2 class="fade-in-section">Share a printer</h2>
+        <p class="fade-in-section">If you have a printer connected to one computer, you can share it with the rest of the network. </p>
+        <ol type="1" class="fade-in-section">
+            <li>On the computer connected to the printer, go to Start > Settings > Bluetooth & devices > Printers & scanners.</li>
+            <li>Select the printer you want to share and click Printer properties.</li>
+            <li>Go to the Sharing tab.</li>
+            <li>Check the box for Share this printer.</li>
+            <li>Enter a simple Share name, and click OK. </li>
+        </ol>
+        <div class="fade-in-section">
+            <a href="imagess/Picture65.png"><img src="imagess/Picture65.png" class="lesson-img standalone-image" alt="Windows Printer Sharing Properties"></a>
+        </div>
+
+        <h2 class="fade-in-section">Watch: How to Share files and folders and Printers</h2>
+        <video controls width="100%" class="fade-in-section">
+        <source src="videos/vid3.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+        </video>
+        
+        <h2 class="fade-in-section">Access Shared Resources</h2>
+        <p class="fade-in-section">On other computers in the network, you can access the shared folders and printers.</p>
+        <ol type="1" class="fade-in-section">
+            <li><b>Access shared folders:</b> Open File Explorer, select Network in the left-hand pane, and double-click the computer whose folders you want to access.</li>
+            <li><b>Add a shared printer:</b>2.On another computer, go to Start > Settings > Bluetooth & devices > Printers & scanners, and click Add device. Windows should automatically find the shared printer on the network. </li>
+        </ol>
+        <h2 class="fade-in-section">Troubleshooting</h2>
+        <ul class="fade-in-section">
+            <li><b>Ping the other computer:</b> To check for basic connectivity issues, open Command Prompt (cmd) and type ping [IP_address] of the other computer. A successful ping means the computers can see each other on the network.</li>
+            <li><b>Run network troubleshooter:</b> If you encounter issues, go to<b>Start > Settings > Network & Internet > Advanced network settings > Network troubleshooter</b> follow the on-screen instructions.</li>
+            <li><b>Check network profile:</b> Ensure your network is set to Private. A public profile has more restrictive settings that prevent network discovery. </li>
+        </ul>
+
+        <h2 class="fade-in-section">Writing an Accomplishment Report </h2>
+        <p class="fade-in-section">Accomplishment Report is done when you have finished a certain job. This report may be in narrative or tabular form. </p>
+        <h2 class="fade-in-section">Sample of an Accomplishment Report</h2>
+        <div class="fade-in-section">
+            <a href="imagess/sample.png"><img src="imagess/sample.png" class="lesson-img standalone-image" alt="Sample Accomplishment Report"></a>
+        </div>
+    </div>
+ </div>
+  <button id="backToTopBtn" class="back-to-top" onclick="scrollToTop()" title="Go to top">
+  <span class="arrow-up">▲</span>
+</button>
+<script>
+    // --- Dark Mode Toggle ---
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const themeToggle = document.querySelector('.theme-toggle');
+        if (themeToggle) {
+            themeToggle.textContent = newTheme === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode';
+        }
+    }
+
+     // --- Back to Lessons ---
+    function backToLessons() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=lessons'; 
+    }
+
+    function backToDashboard() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=dashboard'; 
+    }
+
+    
+    // --- Back to Top Button ---
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+        if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    });
+
+    function scrollToTop() {
+        document.body.scrollTop = 0; 
+        document.documentElement.scrollTop = 0;
+    }
+
+    // --- Progress Bar Logic ---
+    window.addEventListener('scroll', updateProgressBar);
+    function updateProgressBar() {
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (scrollTop / scrollHeight) * 100;
+        document.getElementById("progress-bar").style.width = scrolled + "%";
+    }
+
+    // --- Fade-in on Scroll Logic ---
+    document.addEventListener("DOMContentLoaded", () => {
+        const faders = document.querySelectorAll('.fade-in-section');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    });
+</script>
+</body>
+</html>

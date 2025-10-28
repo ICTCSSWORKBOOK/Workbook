@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boot Failure Diagnostic Challenge</title>
+    <!-- Include jsPDF library for PDF generation -->
+    <script src="jspdf.umd.min.js"></script>
+    <style>
+       /*
+  Color Palette:
+  - Light Pastel Green (60%): #E8F5E9
+  - Soft Leafy Green (30%): #81C784
+  - Natural Medium Green (10%): #4CAF50
+  - Dark Text: #424242
+*/
+
+body {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #E8F5E9;
+    min-height: 100vh;
+    color: #424242;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+    position: relative;
+}
+
+.header {
+    background: linear-gradient(135deg, #81C784, #66BB6A);
+    color: white;
+    padding: 30px;
+    text-align: center;
+    position: relative; /* Ensure header is a positioning context */
+    min-height: 6.5rem; /* Ensure enough space for buttons */
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.header p {
+    margin: 10px 0 0 0;
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.instruction-banner {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.instruction-banner h3 {
+    margin: 0 0 15px 0;
+    font-size: 1.4rem;
+    color: white;
+}
+
+.instruction-banner p {
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.learning-goals {
+    background: #2d2d2d5e;
+    border-radius: 10px;
+    padding: 15px;
+    border-left: 4px solid #4CAF50;
+}
+
+.learning-goals strong {
+    color: #4CAF50;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.progress-container {
+    background: #ecf0f1;
+    padding: 15px 20px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.progress-bar {
+    background: #bdc3c7;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #4CAF50, #66BB6A);
+    height: 100%;
+    transition: width 0.5s ease;
+    border-radius: 4px;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 10px;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 20px;
+    min-height: 500px;
+}
+
+.scenario-section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    border: 2px solid #81C784;
+}
+
+.scenario-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #388E3C;
+    margin-bottom: 15px;
+}
+
+.scenario-image-container {
+    width: 100%;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #E8F5E9;
+    background-color: #f8f9fa;
+}
+
+#scenarioImage {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.scenario-description {
+    background: #F1F8E9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.options-section {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    border: 2px solid #e9ecef;
+}
+
+.options-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #424242;
+    margin-bottom: 15px;
+}
+
+.option-button {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    background: white;
+    border: 2px solid #bdc3c7;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+.option-button:hover:not(:disabled) {
+    border-color: #81C784;
+    background: #E8F5E9;
+    transform: translateY(-2px);
+}
+
+.option-button.selected {
+    border-color: #4CAF50;
+    background: #d4edda;
+    font-weight: bold;
+}
+
+.option-button.correct {
+    border-color: #4CAF50;
+    background: #d4edda;
+    color: #388E3C;
+}
+
+.option-button.incorrect {
+    border-color: #e74c3c;
+    background: #fdeaea;
+    color: #e74c3c;
+}
+
+.option-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.feedback {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: none;
+}
+
+.feedback.correct {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #4CAF50;
+}
+
+.feedback.incorrect {
+    background: #fdeaea;
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+}
+
+.score-display {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #424242;
+}
+
+.submit-button, .next-button {
+    background: linear-gradient(135deg, #4CAF50, #388E3C);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+}
+
+.submit-button {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+}
+
+.submit-button:disabled {
+     background: #bdc3c7;
+     cursor: not-allowed;
+     box-shadow: none;
+     transform: none;
+}
+
+
+.next-button {
+    display: none;
+}
+
+.submit-button:hover:not(:disabled), .next-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+}
+.submit-button:hover:not(:disabled) {
+    box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+}
+
+
+.reset-button {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+.reset-button:hover {
+    background: #c0392b;
+}
+
+
+.completion-screen {
+    display: none;
+    text-align: center;
+    padding: 40px;
+}
+
+.badge {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #4CAF50, #81C784);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+
+.certificate {
+    background: #F1F8E9;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    border: 2px solid #81C784;
+}
+
+/* --- NEW BUTTON STYLES --- */
+/* Container for the nav buttons */
+.header-nav-buttons {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    z-index: 10;
+}
+
+.btn-back {
+    display: block; 
+    width: 100%; 
+    background: rgba(255, 255, 255, 0.2); 
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    text-align: left; /* Desktop: left align text */
+}
+
+.btn-back.btn-home {
+    margin-top: 8px; /* Space between buttons */
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+/* --- END NEW BUTTON STYLES --- */
+
+
+.btn-instructions {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+.btn-instructions:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+
+
+/* Modal Styles */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%;
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.5); 
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.modal.is-open {
+    display: flex;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    padding: 30px;
+    border: 1px solid #888;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 20px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+    animation: fadeIn 0.4s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    color: #388E3C;
+    margin-top: 0;
+}
+
+.modal-content p {
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.learning-goals-modal {
+    background-color: #E8F5E9;
+    border-left: 4px solid #4CAF50;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+.learning-goals-modal strong {
+    color: #388E3C;
+    margin-bottom: 10px;
+    display: block;
+}
+.learning-goals-modal ul {
+    list-style-type: '✔';
+    padding-left: 20px;
+    margin: 0;
+}
+.learning-goals-modal ul li {
+    padding-left: 10px;
+    margin-bottom: 8px;
+}
+
+.close-button {
+    color: #aaa;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 32px;
+    font-weight: bold;
+    transition: color 0.2s;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #333;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from {transform: translateY(-50px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        min-height: 0; /* Reset min-height for mobile */
+    }
+    
+    /* NEW: Style for the nav button container */
+    .header-nav-buttons {
+        position: static;
+        display: block;
+        width: calc(100% - 40px);
+        margin: 10px auto;
+    }
+    
+    /* MODIFIED: Apply to instructions button */
+    .btn-instructions {
+        position: static;
+        display: block;
+        width: calc(100% - 40px);
+        margin: 10px auto;
+        text-align: center;
+    }
+    
+    /* NEW: Style for .btn-back on mobile */
+    .btn-back {
+        position: static;
+        display: block;
+        width: 100%; /* Full width of its container */
+        margin: 0;
+        text-align: center;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+    .modal-content h2 {
+        font-size: 1.5rem;
+    }
+    .modal-content p {
+        font-size: 1rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+             <!-- UPDATED BUTTON GROUP -->
+            <div class="header-nav-buttons">
+                <button class="btn-back" onclick="window.location.href='lesson2.html'">← Back to Lesson</button>
+                <button class="btn-back btn-home" onclick="window.location.href='proto.html'">🏠 Back to Home</button>
+            </div>
+            <button id="openInstructionsBtn" class="btn-instructions">📋 Instructions</button>
+            
+            <h1>🔧 Boot Failure Diagnostic Challenge</h1>
+            <br>
+            <div class="instruction-banner">
+                <h3>📋 Quick Start</h3>
+                 <p>Welcome, technician! A computer is down, and it's your job to find out why. Think logically to solve the problem and earn the highest score. Your progress is saved automatically!</p>
+                <div class="learning-goals">
+                    <strong>What you'll learn:</strong> Hardware troubleshooting methodology • Power system diagnostics • Component failure identification • Systematic problem-solving • Professional repair procedures
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="stepText">Step 1/5</span>
+                <span id="scoreText">Score: 0</span>
+            </div>
+             <!-- NEW: Reset progress button -->
+            <button id="resetButton" class="reset-button">Reset Progress</button>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div class="scenario-section">
+                <div class="scenario-title" id="scenarioTitle"></div>
+                 <div class="scenario-image-container" id="scenarioImageContainer">
+                    <img id="scenarioImage" src="" alt="Scenario visual hint">
+                </div>
+                <div class="scenario-description" id="scenarioDescription"></div>
+                <div class="score-display" id="scoreDisplay">Current Score: 0</div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-button" id="nextButton">Next Step</button>
+            </div>
+
+            <div class="options-section">
+                <div class="options-title">Diagnostic Options</div>
+                <div id="optionsContainer"></div>
+                <button class="submit-button" id="submitButton" disabled>Submit Answer</button>
+            </div>
+        </div>
+
+        <div class="completion-screen" id="completionScreen">
+            <div class="badge">🏆</div>
+            <h2>Troubleshooting Expert!</h2>
+            <p>Congratulations! You've successfully completed the boot failure diagnostic challenge.</p>
+            <div class="certificate">
+                <h3>Performance Certificate</h3>
+                <p><strong>Final Score:</strong> <span id="finalScore">0</span>/125</p>
+                <p><strong>Efficiency Rating:</strong> <span id="efficiencyRating">Expert</span></p>
+                <p><strong>Steps Completed:</strong> 5/5</p>
+                <p><strong>Optimal Path:</strong> <span id="optimalPath">Yes</span></p>
+            </div>
+            <!-- NEW: Download PDF button -->
+            <button id="downloadPdfButton" class="next-button" style="display: inline-block; margin-top: 20px;">Download Certificate</button>
+        </div>
+    </div>
+
+    <!-- The Modal -->
+    <div id="instructionModal" class="modal">
+      <div class="modal-content">
+        <span class="close-button">&times;</span>
+        <h2>📋 Instructions</h2>
+        <p>Welcome, technician! A computer is down, and it's your job to find out why. Think logically to solve the problem and earn the highest score.</p>
+        <p>Click an answer to select it, then click the 'Submit Answer' button to confirm your choice. Your progress is saved as you go.</p>
+        <div class="learning-goals-modal">
+            <strong>What you'll learn:</strong>
+            <ul>
+                <li>Hardware troubleshooting methodology</li>
+                <li>Power system diagnostics</li>
+                <li>Component failure identification</li>
+                <li>Systematic problem-solving</li>
+                <li>Professional repair procedures</li>
+            </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmResetModal" class="modal">
+      <div class="modal-content">
+        <h2>Confirm Reset</h2>
+        <p>Are you sure you want to reset all your progress? This action cannot be undone.</p>
+        <div style="text-align: right; margin-top: 20px;">
+            <button id="cancelResetBtn" class="next-button" style="display: inline-block; background: #7f8c8d; border: none;">Cancel</button>
+            <button id="confirmResetBtn" class="reset-button" style="display: inline-block;">Yes, Reset</button>
+        </div>
+      </div>
+    </div>
+
+
+    <script>
+        class DiagnosticChallenge {
+            constructor() {
+                this.totalSteps = 5;
+                this.maxScore = 125;
+                this.scenarios = this.initializeScenarios();
+                this.selectedOption = null; // To track the currently selected option
+                
+                this.loadProgress(); 
+
+                this.setupEventListeners();
+                this.loadScenario();
+                this.updateProgress();
+                this.updateScore();
+            }
+
+            initializeScenarios() {
+                return [
+                    {
+                        title: "Scenario 1: No Power",
+                        description: "The computer shows no signs of power. No lights, no fans spinning, completely dead. The monitor is also dark. What should be your first diagnostic step?",
+                        image: "imagess/monitor.jpg",
+                        options: [
+                            { text: "🔌 Check power cable connection", correct: true, feedback: "Correct! The most basic step is always the best place to start. A secure power connection is essential." },
+                            { text: "🖥️ Test monitor power", correct: false },
+                            { text: "👂 Listen for internal sounds", correct: false },
+                            { text: "⌨️ Check keyboard lights", correct: false }
+                        ]
+                    },
+                    {
+                        title: "Scenario 2: Power Supply Check",
+                        description: "Power cable is secure. Now you need to verify the power supply unit (PSU) is switched on.",
+                        image: "imagess/psu.jpg",
+                        options: [
+                            { text: "🔘 Verify PSU switch position", correct: true, feedback: "Excellent! The PSU switch was in the correct 'ON' position. Let's check the power source next." },
+                            { text: "🔄 Test with different cable", correct: false },
+                            { text: "🏠 Check wall outlet", correct: false },
+                            { text: "🔧 Inspect internal connections", correct: false }
+                        ]
+                    },
+                    {
+                        title: "Scenario 3: Power Source Verification",
+                        description: "The PSU switch is ON. Now you must test the power source to ensure electricity is reaching the computer.",
+                        image: "imagess/psu1.jpg",
+                        options: [
+                            { text: "🏠 Test wall outlet with another device", correct: true, feedback: "Smart! You've confirmed the outlet works fine by testing it with a lamp. The issue must be internal to the computer." },
+                            { text: "🔌 Try different power cable", correct: false },
+                            { text: "⚡ Check circuit breaker", correct: false },
+                            { text: "🔧 Open computer case", correct: false }
+                        ]
+                    },
+                    {
+                        title: "Scenario 4: Internal Connection Check",
+                        description: "External power is confirmed working. Time to check internal connections. A common culprit is the front panel power button connector on the motherboard.",
+                        image: "imagess/front.webp",
+                        options: [
+                            { text: "🔗 Check front panel power connector", correct: true, feedback: "Perfect! You found a loose front panel power connector. Reconnecting it should solve the issue." },
+                            { text: "🧠 Reseat RAM modules", correct: false },
+                            { text: "🔌 Check 24-pin motherboard connector", correct: false },
+                            { text: "💾 Check SATA cables", correct: false }
+                        ]
+                    },
+                    {
+                        title: "Scenario 5: Final Verification",
+                        description: "The front panel power connector has been reconnected securely. Time for the moment of truth.",
+                        image: "imagess/on.webp",
+                        options: [
+                            { text: "⚡ Press power button to test", correct: true, feedback: "Success! The computer powers on, fans spin, and lights illuminate. Diagnostic complete!" },
+                            { text: "🔧 Check other connections first", correct: false },
+                            { text: "💻 Connect monitor before testing", correct: false },
+                            { text: "📋 Document the repair", correct: false }
+                        ]
+                    }
+                ];
+            }
+
+            setupEventListeners() {
+                document.getElementById('optionsContainer').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('option-button') && !e.target.disabled) {
+                        this.handleOptionSelect(e.target);
+                    }
+                });
+
+                document.getElementById('submitButton').addEventListener('click', () => {
+                    this.handleAnswerSubmit();
+                });
+
+                document.getElementById('nextButton').addEventListener('click', () => {
+                    this.nextStep();
+                });
+
+                document.getElementById('resetButton').addEventListener('click', () => {
+                    document.getElementById('confirmResetModal').classList.add('is-open');
+                });
+                
+                document.getElementById('confirmResetBtn').addEventListener('click', () => {
+                    this.resetProgress();
+                });
+            
+                document.getElementById('cancelResetBtn').addEventListener('click', () => {
+                    document.getElementById('confirmResetModal').classList.remove('is-open');
+                });
+
+                document.getElementById('downloadPdfButton').addEventListener('click', () => {
+                    this.generateCertificate();
+                });
+            }
+
+            handleOptionSelect(button) {
+                // Deselect the previously selected option, if any
+                if (this.selectedOption) {
+                    this.selectedOption.classList.remove('selected');
+                }
+                
+                // Select the new option
+                this.selectedOption = button;
+                this.selectedOption.classList.add('selected');
+
+                // Enable the submit button
+                document.getElementById('submitButton').disabled = false;
+            }
+
+            handleAnswerSubmit() {
+                if (!this.selectedOption) return;
+
+                const button = this.selectedOption;
+                const isCorrect = button.dataset.correct === 'true';
+
+                if (!this.attempts[this.currentStep]) {
+                    this.attempts[this.currentStep] = 0;
+                }
+                this.attempts[this.currentStep]++;
+
+                const feedback = document.getElementById('feedback');
+                
+                if (isCorrect) {
+                    let points = 0;
+                    switch (this.attempts[this.currentStep]) {
+                        case 1: points = 25; break; // 1st try
+                        case 2: points = 15; break; // 2nd try
+                        case 3: points = 5;  break; // 3rd try
+                        default: points = 0; // 4th try
+                    }
+                    this.score += points;
+                    this.updateScore();
+
+                    const scenario = this.scenarios[this.currentStep - 1];
+                    const option = scenario.options.find(opt => opt.text === button.textContent.trim());
+                    feedback.textContent = option.feedback;
+                    feedback.className = `feedback correct`;
+                    
+                    document.querySelectorAll('.option-button').forEach(btn => {
+                        btn.disabled = true;
+                        if(btn.dataset.correct === 'true') {
+                            btn.classList.remove('selected');
+                            btn.classList.add('correct');
+                        }
+                    });
+
+                    document.getElementById('submitButton').style.display = 'none';
+                    document.getElementById('nextButton').style.display = 'inline-block';
+
+                } else {
+                    button.disabled = true;
+                    button.classList.remove('selected');
+                    button.classList.add('incorrect');
+                    feedback.textContent = "Incorrect. That's not the most logical step. Please try another option.";
+                    feedback.className = `feedback incorrect`;
+                    this.selectedOption = null;
+                    document.getElementById('submitButton').disabled = true;
+                }
+                
+                feedback.style.display = 'block';
+                this.saveProgress();
+            }
+
+            nextStep() {
+                this.currentStep++;
+                
+                if (this.currentStep > this.totalSteps) {
+                    this.showCompletion();
+                    return;
+                }
+                
+                this.selectedOption = null;
+                this.loadScenario();
+                this.updateProgress();
+                
+                document.getElementById('feedback').style.display = 'none';
+                document.getElementById('nextButton').style.display = 'none';
+                document.getElementById('submitButton').style.display = 'inline-block';
+                document.getElementById('submitButton').disabled = true;
+
+
+                this.saveProgress();
+            }
+
+            loadScenario() {
+                if (this.currentStep > this.totalSteps) {
+                    this.showCompletion();
+                    return;
+                }
+
+                const scenario = this.scenarios[this.currentStep - 1];
+                
+                document.getElementById('scenarioTitle').textContent = scenario.title;
+                document.getElementById('scenarioDescription').textContent = scenario.description;
+                
+                const scenarioImage = document.getElementById('scenarioImage');
+                const imageContainer = document.getElementById('scenarioImageContainer');
+                if (scenario.image) {
+                    scenarioImage.src = scenario.image;
+                    imageContainer.style.display = 'block';
+                } else {
+                    imageContainer.style.display = 'none';
+                }
+
+                const shuffledOptions = [...scenario.options].sort(() => Math.random() - 0.5);
+                const container = document.getElementById('optionsContainer');
+                container.innerHTML = '';
+                
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-button';
+                    button.textContent = option.text;
+                    button.dataset.correct = option.correct;
+                    container.appendChild(button);
+                });
+            }
+
+            updateProgress() {
+                const progressPercent = ((this.currentStep - 1) / this.totalSteps) * 100;
+                document.getElementById('progressFill').style.width = `${progressPercent}%`;
+                document.getElementById('stepText').textContent = `Step ${this.currentStep}/${this.totalSteps}`;
+            }
+
+
+
+            updateScore() {
+                document.getElementById('scoreText').textContent = `Score: ${this.score}`;
+                document.getElementById('scoreDisplay').textContent = `Current Score: ${this.score}`;
+            }
+
+            showCompletion() {
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('completionScreen').style.display = 'block';
+                
+                document.getElementById('finalScore').textContent = `${this.score}/${this.maxScore}`;
+                
+                const efficiency = this.score >= 100 ? 'Expert' : this.score >= 75 ? 'Proficient' : 'Developing';
+                document.getElementById('efficiencyRating').textContent = efficiency;
+                
+                const optimal = this.score === this.maxScore ? 'Yes' : 'No';
+                document.getElementById('optimalPath').textContent = optimal;
+                
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('stepText').textContent = 'Complete!';
+
+                localStorage.removeItem('diagnosticChallengeProgress');
+            }
+            
+            loadProgress() {
+                const savedProgress = localStorage.getItem('diagnosticChallengeProgress');
+                if (savedProgress) {
+                    const progress = JSON.parse(savedProgress);
+                    this.currentStep = progress.currentStep;
+                    this.score = progress.score;
+                    this.attempts = progress.attempts;
+                } else {
+                    this.currentStep = 1;
+                    this.score = 0;
+                    this.attempts = {}; // Tracks attempts per step
+                }
+            }
+            
+            saveProgress() {
+                const progress = {
+                    currentStep: this.currentStep,
+                    score: this.score,
+                    attempts: this.attempts,
+                };
+                localStorage.setItem('diagnosticChallengeProgress', JSON.stringify(progress));
+            }
+
+            resetProgress() {
+                localStorage.removeItem('diagnosticChallengeProgress');
+                window.location.reload();
+            }
+
+            generateCertificate() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                const finalScore = document.getElementById('finalScore').textContent;
+                const efficiency = document.getElementById('efficiencyRating').textContent;
+                const optimalPath = document.getElementById('optimalPath').textContent;
+
+                doc.setFontSize(22);
+                doc.text("Performance Certificate", 105, 20, null, null, "center");
+                
+                doc.setFontSize(16);
+                doc.text("Boot Failure Diagnostic Challenge", 105, 35, null, null, "center");
+
+                doc.setFontSize(12);
+                doc.text(`Final Score: ${finalScore}`, 20, 60);
+                doc.text(`Efficiency Rating: ${efficiency}`, 20, 70);
+                doc.text(`Followed Optimal Path: ${optimalPath}`, 20, 80);
+                doc.text(`Steps Completed: 5/5`, 20, 90);
+
+                doc.save("Diagnostic-Challenge-Certificate.pdf");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const challenge = new DiagnosticChallenge();
+
+            const instructionModal = document.getElementById("instructionModal");
+            const confirmResetModal = document.getElementById("confirmResetModal");
+            const btn = document.getElementById("openInstructionsBtn");
+            const span = document.getElementsByClassName("close-button")[0];
+            
+            if (!localStorage.getItem('diagnosticChallengeProgress')) {
+                 instructionModal.classList.add("is-open");
+            }
+
+            btn.onclick = () => instructionModal.classList.add("is-open");
+            span.onclick = () => instructionModal.classList.remove("is-open");
+            window.onclick = (event) => {
+              if (event.target == instructionModal) {
+                instructionModal.classList.remove("is-open");
+              }
+              if (event.target == confirmResetModal) {
+                confirmResetModal.classList.remove("is-open");
+              }
+            }
+        });
+    </script>
+</body>
+</html>

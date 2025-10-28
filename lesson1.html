@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lesson 1: Computer Network Concepts</title>
+  <style>
+    :root {
+    /* --- DARK THEME --- */
+    /* Dominant Color (60%): Dark Forest Green */
+    --primary-bg: #223324;
+    
+    /* Secondary Colors (30%): Muted Greens */
+    --secondary-bg: #344E41;
+    --card-bg: #344E41;
+    --text-primary: #DAD7CD; /* Light pastel text */
+    --text-secondary: #A3B18A;
+    --glass-bg: rgba(52, 78, 65, 0.1);
+    --glass-border: rgba(163, 177, 138, 0.1);
+
+    /* Accent Color (10%): Soft Leafy Green */
+    --accent: #A3B18A;
+    --accent-hover: #B7C4A1;
+    --accent-text: #223324; /* Dark text on accent bg */
+
+    /* Utility Colors */
+    --success: #48bb78;
+    --warning: #f59e0b;
+    --gradient: linear-gradient(135deg, #A3B18A 0%, #73A942 100%);
+}
+
+[data-theme="light"] {
+    /* --- LIGHT THEME --- */
+    /* Dominant Color (60%): Light Pastel Green */
+    --primary-bg: #F7F9F7;
+    
+    /* Secondary Colors (30%): Soft Leafy Greens */
+    --secondary-bg: #D8EAD3;
+    --card-bg: #ffffff;
+    --text-primary: #223324; /* Dark forest green text */
+    --text-secondary: #344E41;
+    
+    /* Accent Color (10%): Natural Medium Green */
+    --accent: #73A942;
+    --accent-hover: #86C252;
+    --accent-text: #F7F9F7; /* Light text on accent bg */
+
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--primary-bg);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 50px;
+    overflow-x: hidden; /* To prevent horizontal scrollbar caused by initial transform */
+}
+
+.theme-toggle {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.theme-toggle:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    transform: translateY(-2px);
+}
+
+
+
+/* ---------- LESSON WRAPPER ---------- */
+.lesson-wrapper {
+    background: var(--card-bg); 
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lesson-wrapper:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- LESSON CONTENT ---------- */
+.lesson-content-area h1 {
+    font-size: 1.8rem; /* readable main heading */
+    color: var(--accent);
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    font-weight: 700;
+}
+
+.lesson-content-area h2 {
+    font-size: 1.4rem; /* readable subheading */
+    margin: 18px 0 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.lesson-content-area h3 {
+    font-size: 1.2rem; /* step headings or sub-subsections */
+    margin: 15px 0 10px;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.lesson-content-area p,
+.lesson-content-area ul,
+.lesson-content-area ol {
+    font-size: 1rem; /* comfortable paragraph text */
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+.lesson-content-area ul,
+.lesson-content-area ol {
+    padding-left: 25px;
+}
+
+.lesson-content-area li {
+    margin-bottom: 6px;
+}
+
+.lesson-content-area iframe,
+.lesson-content-area video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 15px auto;
+    border-radius: 12px;
+}
+
+/* Base responsive image style */
+.lesson-img {
+    max-width: 100%;
+    height: auto;
+    display: block; /* Use block for better margin control */
+    margin: 15px auto; /* Center the image */
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+/* Optional hover effect */
+.lesson-img:hover {
+    transform: scale(1.03);
+}
+
+/* Subtle overlay effect container */
+.lesson-img-container {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.lesson-img-container::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lesson-img-container:hover::after {
+    opacity: 1;
+}
+
+/* ---------- NEW STYLES FOR IMAGE & LAYOUT ORGANIZATION ---------- */
+
+.standalone-image {
+    max-width: 500px;
+}
+
+/* === NEW CLASS FOR 'BIG' IMAGES === */
+/* Use this class IN ADDITION to .lesson-img */
+/* e.g., class="lesson-img lesson-img-large" */
+.lesson-img-large {
+    max-width: 850px; /* Allows it to be 'big' on desktop */
+    margin: 20px auto; /* Give it a bit more space */
+}
+/* === END NEW CLASS === */
+
+
+/* For containers with side-by-side text and image */
+.text-image-container {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+    align-items: center;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.text-image-container .text-box {
+    flex: 2; /* Give text more space */
+    min-width: 250px;
+}
+
+.text-image-container .image-box {
+    flex: 1; /* Image takes less space */
+    min-width: 200px;
+    text-align: center;
+}
+
+.text-image-container .lesson-img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain; /* <-- This is the fix */
+}
+
+/* For standalone images that need a uniform height for consistency */
+.uniform-height-img {
+    height: 300px;
+    width: 100%;
+    max-width: 450px; /* Cap the max width so they don't look overly large */
+    object-fit: contain; /* Use 'contain' to ensure diagrams are fully visible */
+}
+
+/* Enhancements for tables containing materials/tools */
+.materials-table {
+    margin: 25px 0;
+}
+.materials-table td {
+    vertical-align: middle;
+    padding: 15px;
+}
+.materials-table td:first-child {
+    width: 200px; /* Give a fixed width for the image column */
+    text-align: center;
+}
+.materials-table .lesson-img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* ---------- MODERN LESSON BUTTONS ---------- */
+.lesson-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    justify-content: flex-start;
+}
+
+.lesson-buttons a, .lesson-buttons button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem; /* readable button text */
+    text-decoration: none;
+    color: white;
+    background: var(--gradient);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+}
+
+.lesson-buttons a:hover, .lesson-buttons button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* Back button distinct style */
+.lesson-buttons .back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lesson-buttons .back-btn:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+    transform: translateY(-3px) scale(1.02);
+}
+
+/* ---------- RESPONSIVE ADJUSTMENTS ---------- */
+@media (max-width: 768px) {
+    .lesson-wrapper {
+        padding: 20px;
+    }
+    .lesson-content-area h1 { font-size: 1.6rem; }
+    .lesson-content-area h2 { font-size: 1.3rem; }
+    .lesson-content-area h3 { font-size: 1.1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 0.95rem; }
+
+    /* Stack text and image containers on mobile */
+    .text-image-container {
+        flex-direction: column;
+    }
+
+    /* Responsive table styles from original file */
+    table, thead, tbody, th, td, tr { display: block; }
+    table tr {
+        margin-bottom: 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+    }
+    table td {
+        border-bottom: none;
+        text-align: center;
+    }
+
+    /* Override for materials table for better centering */
+    .materials-table td,
+    .materials-table td:first-child {
+        width: auto;
+        text-align: center !important;
+    }
+    .materials-table .lesson-img {
+         margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    body { padding: 15px; }
+    .lesson-wrapper { padding: 15px; }
+    .lesson-content-area h1 { font-size: 1.4rem; }
+    .lesson-content-area h2 { font-size: 1.15rem; }
+    .lesson-content-area h3 { font-size: 1rem; }
+    .lesson-content-area p, .lesson-buttons a { font-size: 1rem; }
+    .lesson-buttons { flex-direction: column; gap: 10px; }
+
+    /* --- Mobile Image Optimizations --- */
+    .lesson-img,
+    .uniform-height-img,
+    .standalone-image {
+        width: 100%;
+        height: auto;
+        max-height: 280px; /* Prevent images from being excessively tall on mobile */
+        object-fit: contain; /* Ensures the entire image is visible without distortion */
+    }
+    
+    /* === MOBILE OPTIMIZATION FOR 'BIG' IMAGE === */
+    /* This overrides the max-height limit from above */
+    .lesson-img-large {
+        max-height: none; /* Allows this image to be taller */
+        object-fit: cover; /* Use 'cover' to fill the space nicely */
+    }
+    /* === END MOBILE OPTIMIZATION === */
+
+   .text-image-container .lesson-img {
+        height: 200px;
+        object-fit: contain; /* <-- This is the fix */
+    }
+
+    .materials-table .lesson-img {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+
+ /* Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.back-to-top:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.arrow-up { display: block; line-height: 1; }
+
+@media (max-width: 768px) {
+  .back-to-top { width: 45px; height: 45px; font-size: 16px; bottom: 15px; right: 15px; }
+}
+
+/* --- PROGRESS BAR & ANIMATION STYLES --- */
+#progress-container {
+  width: 100%;
+  height: 8px;
+  background-color: var(--glass-bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  transition: background-color 0.3s;
+}
+
+#progress-bar {
+  height: 100%;
+  background-color: var(--accent);
+  width: 0%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.1s linear;
+}
+
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  will-change: opacity, transform;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- WIDESCREEN OPTIMIZATIONS ---------- */
+@media (min-width: 1400px) {
+    .lesson-wrapper {
+        /* Sets a max width for readability */
+        max-width: 1200px; 
+        
+        /* Centers the wrapper on the screen */
+        margin-left: auto;
+        margin-right: auto;
+        
+        /* A bit more padding on large screens */
+        padding: 35px 45px; 
+    }
+}
+
+  </style>
+</head>
+<body data-theme="dark">
+     <!-- Progress Bar HTML -->
+   <div id="progress-container">
+     <div id="progress-bar"></div>
+   </div>
+
+   <div class="lesson-wrapper">
+    <div class="lesson-content-area">
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <div class="lesson-buttons fade-in-section">
+            <button class="back-btn" onclick="backToLessons()">← Back to Lessons</button>
+            <button class="back-btn" onclick="backToDashboard()">🏠Home</button>
+        </div>
+        <div class="lesson-buttons fade-in-section">
+            <a href="activityL01.html">Activity 1</a>
+            <a href="activityL1.html">Activity 2</a>
+            <a href="quiz1.html">Take Quiz</a>
+            <a href="lesson2.html">Next Lesson</a>
+        </div>
+      <h1 class="fade-in-section">Lesson 1: Computer Network Concepts</h1>
+        <h2 class="fade-in-section"><b>Lesson Introduction</b></h2>
+        <p class="fade-in-section">
+    This Multimedia-Based Interactive ICT Workbook is designed to enhance students' understanding of essential networking concepts and computer network practices. The workbook focuses on four key areas: Network Topologies, Types of Networks, Client/Server vs Peer-to-Peer Networks, and Internetworking. Each topic includes interactive exercises and quizzes anchored on Bloom’s Taxonomy to promote higher-order thinking skills such as analysis, application, and evaluation.
+    </p>
+    <p class="fade-in-section">
+    In addition to technical skills, this workbook emphasizes the importance of Occupational Health and Safety (OHS) in handling networking cables, devices, and computer hardware. Students will learn not only how to configure and manage networks correctly but also how to maintain a safe working environment, preventing injuries and protecting networking equipment from damage.
+    </p>
+    <p class="fade-in-section">
+    By working through this workbook, students will be able to identify, classify, and explain different network topologies, types of networks, and internetworking concepts, apply proper networking practices, and demonstrate proficiency in setting up and managing peer-to-peer and client/server networks. The structured learning objectives guide students toward measurable outcomes, ensuring both technical competency and adherence to safety standards.
+    </p>
+
+    <h2 class="fade-in-section">Specific Learning Objective</h2>
+    <ol type="1" class="fade-in-section">
+        <li><b>Topology:</b></li>
+        <p>Students will be able to:</p>
+        <ul>
+            <li>Identify and describe bus, star, and ring topologies, compare their advantages and disadvantages, and follow safety rules when handling cables and devices.</li>
+            <li>Show how to connect and arrange different network topologies safely.</li>
+            <li>Appreciate the importance of being careful, responsible, and follow safety rules when working with network tools.</li>
+        </ul>
+
+        <li><b>Types of Networks:</b></li>
+        <p>Students will be able to:</p>
+        <ul>
+            <li>Tell the difference between PAN, LAN, CAN, MAN, WAN, and GAN, explain their uses and coverage, and apply safety steps when setting up or fixing network devices.</li>
+            <li>Practice setting up simple types of networks; check and fix basic network problems.</li>
+            <li>Appreciate the importance of being curious, stay safe, and do work carefully when setting up or maintaining a network.</li>
+        </ul>
+
+        <li><b>Client/Server vs Peer-to-Peer Networks:</b></li>
+        <p>Students will be able to:</p>
+        <ul>
+            <li>Explain and compare client/server and peer-to-peer networks, discuss their advantages and limits, and practice safety during installation and maintenance.</li>
+            <li>Build and test simple client/server and peer-to-peer networks.</li>
+            <li>Value the importance or working well with others, be patient, and take responsibility while working on networking tasks.</li>
+        </ul>
+
+        <li><b>Peer-to-Peer Network / Internetwork:</b></li>
+        <p>Students will be able to:</p>
+        <ul>
+            <li>Explain intranets, extranets, and the Internet, describe how routers connect networks, and handle networking tools safely.</li>
+            <li>Setup and connect routers, switches, and cables correctly.</li>
+            <li>Value the importance of being professional, follow safety rules, and take initiative to keep the network safe and working well.</li>
+        </ul>
+    </ol>
+    <hr class="fade-in-section">
+
+    <h2 class="fade-in-section"><b>Occupational Health and Safety</b></h2>
+     <p class="fade-in-section">Occupational Health and Safety (OHS) refers to the legislation, policies, procedures 
+    and activities that aim to protect the health, safety and welfare of all people at the 
+    workplace.
+    Every worker has a right to healthy and safe work and to a work environment that 
+    enables them to live a socially and economically productive life. Safety practices should be 
+    learned early and always adhered to when working with any electrical device including 
+    personal computers and peripherals</p>
+
+     <h2 class="fade-in-section">Personal safety while working with PC’s</h2>
+     <p class="fade-in-section">Here are some safety precautions to take before working with any computer devices:</p>
+     <div class="fade-in-section">
+        <a href="imagess/precautions.png"><img src="imagess/precautions.png" class="lesson-img standalone-image"></a>
+    </div>
+     <p class="fade-in-section">The student is further expected to maintain good health, to be neat in personal 
+    appearance and to practice safe working procedures at all time with appropriate
+    equipment.</p>
+
+
+    <h2 class="fade-in-section">What is a Computer Network?</h2>
+    <p class="fade-in-section">A computer network is an interconnected group of computers.</p>
+    
+    
+    <div class="fade-in-section">
+        <a href="imagess/Picture1.jpg"><img src="imagess/Picture1.jpg" class="lesson-img standalone-image" alt="A simple computer network diagram"></a>
+    </div>
+    <p class="fade-in-section">In general, the term network can refer to any interconnected group or system. 
+    More specifically, a network is any method of sharing information between two systems 
+    (human or mechanical).</p>
+    <h2 class="fade-in-section">BENEFITS OF SHARING INFORMATION VIA NETWORK</h2>
+    <p class="fade-in-section">In addition to reducing hardware costs by sharing expensive printers and other 
+    peripherals among multiple users, networks provide additional benefits to the users.</p>
+    <ul class="fade-in-section">
+        <li>Software and data files can be shared for access by multiple users</li>
+    <li>Electronic mail e-mail can be sent and received</li>
+    <li>Collaboration features allow contributions by multiple users to a single document</li>
+    <li>Remote-control programs can be used to troubleshoot problems or show new users how to perform a task</li>
+    </ul>
+
+    <h2 class="fade-in-section">SHARED HARDWARE COMPONENTS</h2>
+    <p class="fade-in-section">Virtually, any storage or output device can be shared over a network, but the most 
+    common devices to be used over a network include:</p>
+   <div class="fade-in-section">
+        <a href="imagess/SHARED HARDWARE COMPONENTS.png"><img src="imagess/SHARED HARDWARE COMPONENTS.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <hr class="fade-in-section">
+
+    <h2 class="fade-in-section">Topology</h2>
+    <p class="fade-in-section">Network Topology signifies the way in which intelligent devices in the network see 
+    their logical relations to one another. The use of the term "logical" here is significant. That 
+    is, network topology is independent of the "physical" layout of the network. Even if 
+    networked computers are physically placed in a linear arrangement, if they are connected 
+    via a hub, the network has a Star topology, rather than a Bus Topology. In this regard the 
+    visual and operational characteristics of a network are distinct; the logical network 
+    topology is not necessarily the same as the physical layout.</p>
+    <ul class="fade-in-section">
+    <li><b>Bus Topology</b></li>
+    <p>It is often used when network installation is small, simple or temporary. On a 
+    typical bus network the cable is just 1 or more wires with no active electronics to amplify 
+    the signal or pass it along from computer to computer. This makes the bus a passive 
+    topology. When 1 computer sends a signal up the wire all the computers receive the 
+    information but only one with the address that matches accepts the information, the rest 
+    disregard the message.</p>
+     <div class="fade-in-section">
+        <a href="imagess/BUS TOPOLOGY.png"><img src="imagess/BUS TOPOLOGY.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    </ul>
+    <br>
+    <li class="fade-in-section"><b>Star Topology</b></li>
+    <p class="fade-in-section">In this kind of topology all the cables run from the computers to the central location where 
+    they are all connected by a device called hub or switch. Each computer on a star network 
+    communicates with a central device that resends the message either to each computer or 
+    only to the destination computer, example if it is a hub then it will send to all and if it is a 
+    switch then it will send to only destination computer. When network expansion is expected 
+    and when the greater reliability is needed, star topology is the best.</p>
+     <div class="fade-in-section">
+        <a href="imagess/STAR TOPOLOGY.png"><img src="imagess/STAR TOPOLOGY.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    <br>
+    <li class="fade-in-section"><b>Ring Topology</b></li>
+    <p class="fade-in-section">In this type each computer is connected to the next computer with the last one 
+    connected to the first. Each retransmits what it receives from the previous computer. The 
+    message flows around the ring in one direction. The ring network does not subject to signal 
+    loss problem as a bus network experiences. There is no termination because there is no 
+    end to the ring.</p>
+     <div class="fade-in-section">
+        <a href="imagess/RING TOPOLOGY.png TOPOLOGY.png"><img src="imagess/RING TOPOLOGY.png" class="lesson-img lesson-img-large"></a>
+    </div>
+       
+    <hr class="fade-in-section">
+
+
+
+    <h2 class="fade-in-section">Types of Networks</h2>
+    <p class="fade-in-section">Below is a list of the most common types of computer networks in order of scale</p>
+    <ul class="fade-in-section">
+        <li><b>Personal Area Network (PAN)</b></li>
+        <p>A personal area network (PAN) is a computer network used for communication 
+    among computer devices close to one person. Some examples of devices that may be used 
+    in a PAN are printers, fax machines, telephones, PDA’s or scanners. The reach of a PAN is 
+    typically within about 20-30 feet (approximately 6-9 meters).</p>
+    <p>Personal area networks may be wired with computer buses such as USB] and 
+    FireWire. A wireless personal area network (WPAN) can also be made possible with 
+    network technologies such as Bluetooth.</p>
+     <div class="fade-in-section">
+        <a href="imagess/PAN.png"><img src="imagess/PAN.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    </ul>
+
+    <ul class="fade-in-section">
+     <li><b>Local Area Network (LAN)</b></li>
+        <p>A network covering a small geographic area, like a home, office, or building. Current 
+    LANs are most likely to be based on Ethernet technology. For example, a library will have a 
+    wired or wireless LAN for users to interconnect local devices (e.g., printers and servers) and 
+    to connect to the internet. All of the PCs in the library are connected by 
+    Local Area Network (LAN) category 5 (Cat5)  cable, running the IEEE 802.3 protocol through a system of interconnection devices and 
+    eventually connect to the internet. The cables to the servers are on Cat 5e enhanced cable, 
+    which will support IEEE 802.3 at 1 GB/s.</p>
+    <p>The staff computers (bright green) can get to the color printer, checkout records, 
+    and the academic network and the Internet. All user computers can get to the Internet and 
+    the card catalog. Each workgroup can get to its local printer. Note that the printers are not 
+    accessible from outside their workgroup.</p>
+     <div class="fade-in-section">
+        <a href="imagess/LAN.png"><img src="imagess/LAN.png" class="lesson-img lesson-img-large"></a>
+    </div>
+    </ul>
+
+    <h2 class="fade-in-section">Client/Server Vs Peer-to-Peer Networks</h2>
+    <p class="fade-in-section">Although every computer on a LAN is connected to every other, they do not 
+    necessarily mean all communicate with each other. There are two basic types of LAN, 
+    based on communication patterns between the machines, called client/server networks 
+    and peer-to-peer networks.</p>
+    <h2 class="fade-in-section">Client/Server Networks</h2>
+    <p class="fade-in-section">Every computer has a distinct role, that of either a client or a server. A server is 
+    designed to share its resources among client computers on the network. The Client/Server 
+    is composed of:</p>
+    <h3 class="fade-in-section">Servers</h3>
+
+    <ul class="fade-in-section">
+        <li>These are located in secured areas, such as locked closets and data centers, 
+    because they hold the organization's most valuable data and do not have the 
+    accessed by operators on a continuous basis.</li>
+    <li>The server runs a special network operating system such as: Windows NT
+    Server, Windows 2000 or Novell Netware.</li>
+    </ul>
+    <h3 class="fade-in-section">Clients</h3>
+    <ul class="fade-in-section">
+        <li>The rest of the computers on the network functions as client. A client standard 
+    PC that is running an operating system such as DOS or Windows.</li>
+    </ul>
+    <div class="fade-in-section">
+        <a href="imagess/Picture7.png">
+            <img src="imagess/Picture7.png" alt="Client/Server Network Diagram" class="lesson-img standalone-image">
+        </a>
+        <h3 class="fade-in-section" style="text-align:center;">Example of Client/Server</h3>
+    </div>
+
+    <h2 class="fade-in-section">Peer-to-Peer Network</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+            <p>In a peer-to-peer network, every computer is equal and can communicate with other computer on a network to which it has been granted access rights. Essentially, every computer in this network functions as both server and client. Peer-to-peer network can be as small as two computers as many as hundreds of units.</p>
+            <p>There is no theoretical limit to the size of a peer-to-peer network, performance drops significantly and security becomes a major headache on peer -based network with more than 10 computers. Also, Microsoft imposes a 10-station limit on computers running Windows 2000 Professional who are sharing resources with other system. For this reason, it is better you switch to a client/server network when your network climbs to 10 stations.</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/peer.png"><img src="imagess/peer.png" class="lesson-img" alt="Peer-to-Peer Network Diagram"></a>
+        </div>
+    </div>
+
+    <h2 class="fade-in-section">Campus Area Network (CAN)</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+        <p>A network that connects two or more LANs but that is limited to a specific and 
+    contiguous geographical area such as a college campus, industrial complex, or a military 
+    base. A CAN may be considered a type of MAN (metropolitan area network), but is 
+    generally limited to an area that is smaller than a typical MAN. This term is most often used to discuss the implementation of networks for a contiguous area. This should not be 
+    confused with a Controller Area Network.</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/Picture9.png"><img src="imagess/Picture9.png" class="lesson-img" alt="Campus Area Network Diagram"></a>
+        </div>
+    </div>
+
+    <h2 class="fade-in-section">Metropolitan Area Network (MAN)</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+        <p>A Metropolitan Area Network is a network that connects two or more Local Area 
+    Networks or Campus Area Networks together but does not extend beyond the boundaries 
+    of the immediate town, city, or metropolitan area. Multiple routers, switches & hubs are 
+    connected to create a MAN.</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/Picture10.png"><img src="imagess/Picture10.png" class="lesson-img" alt="Metropolitan Area Network Diagram"></a>
+        </div>
+    </div>
+
+    <h2 class="fade-in-section">Wide Area Network (WAN)</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+        <p>A WAN is a data communications network that covers a relatively broad geographic 
+    area (i.e. one city to another and one country to another country) and that often uses 
+    transmission facilities provided by common carriers, such as telephone companies. WAN 
+    technologies generally function at the lower three layers of the Wide Area Network (WAN) OSI reference model: the 
+    physical layer, the data link layer, and the network layer.</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/Picture11.png"><img src="imagess/Picture11.png" class="lesson-img" alt="Wide Area Network Diagram"></a>
+        </div>
+    </div>
+
+    <h2 class="fade-in-section">Global Area Network</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+        <p>Global area networks (GAN) specifications are in development by several groups, 
+    and there is no common definition. In general, however, a GAN is a model for supporting 
+    mobile communications across an arbitrary number of wireless LANs, satellite coverage 
+    areas, etc. The key challenge in mobile communications is "handing off" the user 
+    communications from one local coverage area to the next. In IEEE Project 802, this involves 
+    a succession of terrestrial Global Area Network (GAN)
+    Wireless local area networks (WLAN).</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/Picture12.png"><img src="imagess/Picture12.png" class="lesson-img" alt="Global Area Network Diagram"></a>
+        </div>
+    </div>
+
+    <hr class="fade-in-section">
+
+    <h1 class="fade-in-section">Internetwork</h1>
+    <p class="fade-in-section">Two or more networks or network segments connected using devices that operate 
+    at layer 3 (the 'network' layer) of the OSI Basic Reference Model, such as a router. Any 
+    interconnection among or between public, private, commercial, industrial, or 
+    governmental networks may also be defined as an internetwork.</p>
+    <p class="fade-in-section">In modern practice, the interconnected networks use the Internet Protocol. There 
+    are at least three variants of internetwork, depending on who administers and who 
+    participates in them:</p>
+    <ul class="fade-in-section">
+        <li>Intranet</li>
+        <li>Extranet</li>
+        <li>Internet</li>
+    </ul>
+    <p class="fade-in-section">Intranets and extranets may or may not have connections to the Internet. If 
+    connected to the Internet, the intranet or extranet is normally protected from being 
+    accessed from the Internet without proper authorization. The Internet is not considered to 
+    be a part of the intranet or extranet, although it may serve as a portal for access to 
+    portions of an extranet.</p>
+    <div class="fade-in-section">
+        <a href="imagess/Picture13.png">
+            <img src="imagess/Picture13.png" alt="Internetwork Diagram showing connections" class="lesson-img standalone-image">
+        </a>
+    </div>
+
+
+    <h2 class="fade-in-section">Intranet</h2>
+    <p class="fade-in-section">An intranet is a set of interconnected networks, using 
+    the Internet Protocol and uses IP-based tools such as web 
+    browsers and ftp tools, that is under the control of a single 
+    administrative entity. That administrative entity closes the 
+    intranet to the rest of the world, and allows only specific 
+    users. Most commonly, an intranet is the internal network of 
+    a company or other enterprise.</p>
+
+    <h2 class="fade-in-section">Extranet</h2>
+    <p class="fade-in-section">An extranet is a network or internetwork that is 
+    limited in scope to a single organization or entity but 
+    which also has limited connections to the networks of 
+    one or more other usually, but not necessarily, 
+    trusted organizations or entities (e.g. a company's 
+    customers may be given access to some part of its intranet 
+    creating in this way an extranet, while at the same time 
+    the customers may not be considered 'trusted' from a 
+    security standpoint). Technically, an extranet may also 
+    be categorized as a CAN, MAN, WAN, or other type of 
+    network, although, by definition, an extranet cannot 
+    consist of a single LAN; it must have at least one connection with an external network</p>
+
+    <h2 class="fade-in-section">Internet</h2>
+    <div class="text-image-container fade-in-section">
+        <div class="text-box">
+        <p>A specific internetwork, consisting of a worldwide interconnection of 
+    governmental, academic, public, and private networks based upon the Advanced Research 
+    Projects Agency Network (ARPANET) developed by ARPA of the U.S. Department of 
+    Defense – also home to the World Wide Web (WWW) and referred to as the 'Internet' with 
+    a capital 'I' to distinguish it from other generic internetworks.</p>
+    <p>Participants in the Internet, or their service providers, use IP Addresses obtained 
+    from address registries that control assignments. Service providers and large enterprises 
+    also exchange information on the reach ability of their address ranges through the Border 
+    Gateway Protocol (BGP).</p>
+        </div>
+        <div class="image-box">
+           <a href="imagess/Picture14.png"><img src="imagess/Picture14.png" class="lesson-img" alt="Internet connection diagram"></a>
+        </div>
+    </div>
+    <hr class="fade-in-section">
+
+    <h2 class="fade-in-section">Appropriate Materials, Tools, and Testing Devices Used in Configuration Task</h2>
+    <p class="fade-in-section">These are the following materials needed in the Configuration task:</p>
+    <table class="materials-table fade-in-section">
+        <tr>
+            <td><a href="imagess/Picture15.png"><img src="imagess/Picture15.png" class="lesson-img" alt="Network Connectors"></a></td>
+            <td><b>Connectors</b> -It is used to connect external devices to the computer system. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture16.png"><img src="imagess/Picture16.png" class="lesson-img" alt="Network Adapter Card"></a></td>
+            <td><b>Adapter</b> -A piece of hardware that plugs into an expansion slot in your computer. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture17.png"><img src="imagess/Picture17.png" class="lesson-img" alt="Ethernet Wires and Cables"></a></td>
+            <td><b>Wires and Cables</b> -It is used to connect computers for network.</td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture18.png"><img src="imagess/Picture18.png" class="lesson-img" alt="Software Installation Disc"></a></td>
+            <td><b>Appropriate Software</b>-This software packages are used to install new drivers needed in setting up your computer.</td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture19.png"><img src="imagess/Picture19.png" class="lesson-img" alt="Various Computer Storage Media"></a></td>
+            <td><b>Computer Storage Media</b> -These help you in saving data and providing backup for your files such as diskette, compact disc, flash drives and memory cards. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture20.png"><img src="imagess/Picture20.png" class="lesson-img" alt="Reference Books"></a></td>
+            <td><b>Reference Book</b> -These are books that will provide topics about networking or related books on computer. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture21.png"><img src="imagess/Picture21.png" class="lesson-img" alt="Instruction Manuals"></a></td>
+            <td><b>Manuals</b> -These provide instructions for certain operation or task. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture22.png"><img src="imagess/Picture22.png" class="lesson-img" alt="Cable Ties"></a></td>
+            <td><b>Cable tie</b> -It is used to organized wires and cables used in connecting computers to avoid tangling. </td>
+        </tr>
+    </table>
+
+    <p class="fade-in-section">These are the following tools/ testing devices needed in the configuration task: </p>
+    <table class="materials-table fade-in-section">
+        <tr>
+            <td><a href="imagess/Picture23.png"><img src="imagess/Picture23.png" class="lesson-img" alt="Screwdrivers"></a></td>
+            <td><b>Screw drivers </b> 
+               <p><b>Flat screw driver</b> is used to fasten negative slotted screws.  </p>     
+            <p><b>Philips Screw driver</b> is used to fasten positive slotted screws.</p> </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture24.png"><img src="imagess/Picture24.png" class="lesson-img" alt="Pliers"></a></td>
+            <td><b>Pliers</b> 
+               <p><b>Side Cutter Plier</b> is used for cutting and trimming of connecting wires or terminal leads in the circuit board. </p>     
+            <p><b>Long Nose Plier</b>is used for holding, bending and stretching the lead of electronics component and connecting wire. </p> </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture25.png"><img src="imagess/Picture25.png" class="lesson-img" alt="Soldering Iron"></a></td>
+            <td><b>Soldering iron/gun </b> -It is used to join two or more metal conductors with the support of soldering lead melted around it.   </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture26.png"><img src="imagess/Picture26.png" class="lesson-img" alt="Multi-tester"></a></td>
+            <td><b>Multi-tester</b> -It is used by technician for measuring current, voltage and resistance.</td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture27.png"><img src="imagess/Picture27.png" class="lesson-img" alt="Magnifying Glass"></a></td>
+            <td><b>Magnifying Glass</b> − It is a device made of glass with handle. It exaggerates or increase the apparent size of an object.  </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture28.png"><img src="imagess/Picture28.png" class="lesson-img" alt="Safety Coveralls"></a></td>
+            <td><b>Safety Apparel Suit (Coverall)</b> - It is used by the person for body protection. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture29.png"><img src="imagess/Picture29.png" class="lesson-img" alt="Anti-static Wrist Wrap"></a></td>
+            <td><b>Anti-static wrist wrap</b> - It absorbs the static electricity of the material when being    hold by the hands. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture30.png"><img src="imagess/Picture30.png" class="lesson-img" alt="Tweezers"></a></td>
+            <td><b>Tweezers</b> - It is used to hold the small sensitive part of the   computer. </td>
+        </tr>
+        <tr>
+             <td><a href="imagess/Picture31.png"><img src="imagess/Picture31.png" class="lesson-img" alt="Mini Vacuum Cleaner"></a></td>
+            <td><b>Mini-vacuum cleaner</b> - It is used for cleaning sensitive parts of the computer.</td>
+        </tr>
+    </table>
+    </div>
+   </div>
+  <button id="backToTopBtn" class="back-to-top" onclick="scrollToTop()" title="Go to top">
+  <span class="arrow-up">▲</span>
+</button>
+<script>
+    // --- Dark Mode Toggle ---
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const themeToggle = document.querySelector('.theme-toggle');
+        if (themeToggle) {
+            themeToggle.textContent = newTheme === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode';
+        }
+    }
+
+  // --- Back to Lessons ---
+    function backToLessons() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=lessons'; 
+    }
+
+    function backToDashboard() {
+        // This tells proto.html to show the 'lessons' section
+        window.location.href = 'proto.html?show=dashboard'; 
+    }
+
+    
+
+
+    // --- Back to Top Button ---
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+        if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    });
+
+    function scrollToTop() {
+        document.body.scrollTop = 0; 
+        document.documentElement.scrollTop = 0;
+    }
+
+    // --- Progress Bar Logic ---
+    window.addEventListener('scroll', updateProgressBar);
+    function updateProgressBar() {
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (scrollTop / scrollHeight) * 100;
+        document.getElementById("progress-bar").style.width = scrolled + "%";
+    }
+
+    // --- Fade-in on Scroll Logic ---
+    document.addEventListener("DOMContentLoaded", () => {
+        const faders = document.querySelectorAll('.fade-in-section');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    });
+</script>
+</body>
+</html>

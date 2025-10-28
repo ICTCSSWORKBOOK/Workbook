@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer System Servicing - Learning Workbook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style1.css"/>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">💻 CSS Learning Hub</div>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </header>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <h1 class="welcome-title">Welcome to CSS Learning! 👋</h1>
+            <p class="welcome-subtitle">Computer System Servicing: Setting Up Computer Networks</p>
+        </section>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard">
+            <div class="modules-grid">
+
+    <div class="module-card">
+        <h3 class="module-title">Introduction</h3>
+        <p>
+            Welcome to the Web-Based Interactive ICT Workbook on Computer System Servicing: Configuring Computer Systems and Networks — a modern, technology-enhanced learning resource designed to help you develop essential skills in configuring, testing, and maintaining computer systems and networks.
+        </p>
+        <p>
+            Aligned with the Strengthened Senior High School Curriculum for Computer Systems Servicing NC II, this workbook promotes critical thinking, problem-solving, and technical proficiency — all while ensuring safe and efficient work practices.
+        </p>
+        <br>
+        <h4>SUMMARY OF LEARNING OUTCOMES:</h4>
+        <p>Upon completion of the module you should be able to:</p>
+       <br>
+        <ul>
+            <li><b>LO1:</b> Arrange, plan and prepare for configuration task</li>
+            <li><b>LO2:</b> Configure a computer system</li>
+            <li><b>LO3:</b> Analyze and try-out the configured computer system</li>
+        </ul>
+        <br>
+        <p>
+            Whether online or offline, this interactive workbook aims to make your learning experience engaging, practical, and future-ready — preparing you for real-world ICT environments and 21st-century skills development.
+        </p>
+    </div>
+    
+    <div class="module-card">
+        <h3 class="module-title">Technical Terms</h3>
+       <dl>
+            <!-- UPDATED: Added term-container wrapper and tooltip-popup -->
+            <div class="term-container">
+                <dt class="tooltip-trigger">Bluetooth</dt>
+                <dd>A wireless connection used to send and receive messages.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/Bluetooth.png"><img src="imagess/Bluetooth.png" alt="Bluetooth Diagram" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Example of Bluetooth connectivity</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Coverall</dt>
+                <dd>An apparel suit worn to protect the body.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/coverall.jpg"><img src="imagess/coverall.jpg" alt="Coverall" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of a coverall</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">E-mail</dt>
+                <dd>Electronic messages received via the internet.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/email.webp"><img src="imagess/email.webp" alt="E-mail" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of e-mail</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Fax</dt>
+                <dd>Abbreviation of facsimile; the electronic transmission of copies of documents for reproduction at a remote location.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/fax.webp"><img src="imagess/fax.webp" alt="Fax" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of a fax machine</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Internet</dt>
+                <dd>Abbreviation for internetwork. A set of computer networks made up of a large number of smaller networks.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/internet.jpg"><img src="imagess/internet.jpg" alt="Internet" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of the internet</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Intranet</dt>
+                <dd>A set of interconnected networks using the Internet Protocol.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/intranet.jpg"><img src="imagess/intranet.jpg" alt="Intranet" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of an intranet</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Modem</dt>
+                <dd>Translates between digital signals that the computer uses, and analog signals suitable for transmission over telephone lines.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/modem.jpg"><img src="imagess/modem.jpg" alt="Modem" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of a modem</p>
+                </div>
+            </div>
+            
+            <!-- UPDATED: Added term-container wrapper and tooltip-popup -->
+            <div class="term-container">
+                <dt class="tooltip-trigger">Network</dt>
+                <dd>An interconnected group of computers.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/network.png"><img src="imagess/network.png" alt="Network Diagram" class="tooltip-image"></a>
+                    <p class="tooltip-caption">A simple computer network</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">PDA</dt>
+                <dd>Abbreviation for Personal Digital Assistant; a tiny pen-based palm-top computer.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/PDA.webp"><img src="imagess/PDA.webp" alt="PDA" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of a PDA</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">OH&S</dt>
+                <dd>Occupational Health & Safety.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/OHS.jpg"><img src="imagess/OHS.jpg" alt="OH&S" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Occupational Health & Safety</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Peer-to-peer network</dt>
+                <dd>A network architecture in which files and printers on every PC can be available to every other PC on the network.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/peer.png"><img src="imagess/peer.png" alt="Peer-to-peer network" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Peer-to-peer network diagram</p>
+                </div>
+            </div>
+
+            <div class="term-container">
+                <dt class="tooltip-trigger">Policies</dt>
+                <dd>An approach, code, system, guidelines, or theory.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/policy.jpg"><img src="imagess/policy.jpg" alt="Policies" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of policies</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">Server</dt>
+                <dd>Any computer that makes access to files, printing, communications, or other services available to users of the network.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/server.jpg"><img src="imagess/server.jpg" alt="Server" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of a network server</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">Software</dt>
+                <dd>An application program or an operating system that the computer executes.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/software.jpg"><img src="imagess/software.jpg" alt="Software" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Illustration of software</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">Storage Media</dt>
+                <dd>Devices used to store data from the computer.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/media.jpg"><img src="imagess/media.jpg" alt="Storage Media" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Example of storage media</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">Topology</dt>
+                <dd>The map of a network.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/topology.png"><img src="imagess/topology.png" alt="Topology" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Network topology diagram</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">USB</dt>
+                <dd>Abbreviation of Universal Serial Bus.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/usb.webp"><img src="imagess/usb.webp" alt="USB" class="tooltip-image"></a>
+                    <p class="tooltip-caption">Example of a USB connector</p>
+                </div>
+            </div>
+            
+            <div class="term-container">
+                <dt class="tooltip-trigger">Wide Area Network (WAN)</dt>
+                <dd>A network that connects users across large distances, often crossing the geographical boundaries of cities or states.</dd>
+                <div class="tooltip-popup">
+                    <a href="imagess/wan.jpg"><img src="imagess/wan.jpg" alt="Wide Area Network (WAN)" class="tooltip-image"></a>
+                    <p class="tooltip-caption">WAN diagram</p>
+                </div>
+            </div>
+        </dl>
+    
+    </div>
+
+</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Lessons Section -->
+        <div id="lessons-section" class="activity-section">
+                <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+                <br>
+                <br>
+                <h2 style="color: var(--text-primary); margin: 0;">📚 Lessons</h2>
+
+  <div class="modules-grid">
+    <!-- Lesson 1 -->
+    <div class="module-card">
+        <div class="module-header">
+            <div class="module-icon">📋</div>
+            <h3 class="module-title">LO1: Arrange, Plan, and Prepare</h3>
+            <div class="dropdown-arrow" onclick="toggleAccordion(this)">▼</div>
+        </div>
+        <p class="module-description">Comprehensive guide to organizing and preparing for configuration tasks with proper planning and safety protocols.</p>
+        <div class="module-dropdown">
+            <ul>
+                <li><a href="lesson1.html" class="dropdown-btn">Arrange, Plan, and Prepare</a></li>
+                <li><a href="ActivityL01.html" class="dropdown-btn">Activity 1</a></li>
+                <li><a href="ActivityL1.html" class="dropdown-btn">Activity 2</a></li>
+                <li><a href="quiz1.html" class="dropdown-btn">Quiz</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Lesson 2 -->
+    <div class="module-card">
+        <div class="module-header">
+            <div class="module-icon">⚙️</div>
+            <h3 class="module-title">LO2: Configure Computer System</h3>
+            <div class="dropdown-arrow" onclick="toggleAccordion(this)">▼</div>
+        </div>
+        <p class="module-description">Step-by-step instructions for hands-on configuration of computer systems including hardware and software setup.</p>
+        <div class="module-dropdown">
+            <ul>
+                <li><a href="lesson2.html" class="dropdown-btn">Configure Computer System</a></li>
+                <li><a href="ActivityL02.html" class="dropdown-btn">Activity 1</a></li>
+                <li><a href="ActivityL2.html" class="dropdown-btn">Activity 2</a></li>
+                <li><a href="quiz2.html" class="dropdown-btn">Quiz</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Lesson 3 -->
+    <div class="module-card">
+        <div class="module-header">
+            <div class="module-icon">🔍</div>
+            <h3 class="module-title">LO3: Analyze and Try-Out</h3>
+            <div class="dropdown-arrow" onclick="toggleAccordion(this)">▼</div>
+        </div>
+        <p class="module-description">Learn to test and analyze configured systems to ensure proper functionality and performance optimization.</p>
+        <div class="module-dropdown">
+            <ul>
+                <li><a href="lesson3.html" class="dropdown-btn">Analyze and Try-Out</a></li>
+                <li><a href="ActivityL03.html" class="dropdown-btn">Activity 1</a></li>
+                <li><a href="ActivityL3.html" class="dropdown-btn">Activity 2</a></li>
+                <li><a href="quiz3.html" class="dropdown-btn">Quiz</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+        <!-- Individual Lesson Content -->
+        <div id="lesson-content" class="activity-section">
+            <div class="activity-header">
+                <button class="back-btn" onclick="backToLessons()">← Back to Lessons</button>
+                <h2 id="lesson-title" style="color: var(--text-primary); margin: 0;">Lesson Content</h2>
+            </div>
+
+            <div class="lesson-content-area" id="lesson-content-area">
+                <!-- Lesson content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- User Guide Section -->
+        <div id="activities-section" class="activity-section">
+            <div class="activity-header"></div>
+                <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+                <br>
+                <br>
+                 <h2 class="text-4xl font-black mb-4" style="color: var(--accent-light);">
+                        How to Use This Workbook
+                    </h2>
+                    <br>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
+                        Welcome to your interactive Computer System Servicing (CSS) workbook! Follow these simple steps to make the most of your learning experience.
+                    </p>
+<br><br>
+            <!-- User Guide -->
+            <div style="margin-bottom: 30px;">
+                <div class="modules-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="module-card">
+                        <div class="module-icon">🧭</div>
+                        <h3 class="module-title">Navigating Lessons</h3>
+                        <p class="module-description">
+                            <ol type="1">
+                            <li>Go to the <b>Lessons tab.</b></li>
+                            <li>Use the dropdown button at the side of the title to navigate to more options.</li>
+                            <li>At the top of each lesson, you will find buttons for Quizzes and Activities.</li>
+                        </ol></p>
+                    </div>
+                    </div>
+                </div>
+                <div class="modules-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="module-card">
+                        <div class="module-icon">🌙/☀️</div>
+                        <h3 class="module-title">Dark/Light Mode</h3>
+                        <p class="module-description">You can switch between the bright <b>Light Mode</b> and the eye-friendly <b>Dark Mode</b> using the sun/moon icon in the top right corner of the header. Your preference is saved automatically.</p>
+                    </div>
+                </div>
+                <div class="modules-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="module-card">
+                        <div class="module-icon">✅</div>
+                        <h3 class="module-title">Accessibility</h3>
+                        <p class="module-description">This workbook is designed to be accessible. Use the navigation sidebar to easily navigate through interactive elements, and enjoy responsive layouts optimized for all device sizes.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Activity Section -->
+        <div id="activity-section" class="activity-section">
+            <div class="activity-header">
+                <button class="back-btn" onclick="backToActivities()">← Back to Activities</button>
+                <div class="activity-progress">
+                    Question <span id="current-q">1</span> of <span id="total-q">5</span>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="question-text">
+                    What is the first step when preparing to configure a computer system?
+                </div>
+                
+                <div class="options-grid" id="options-grid">
+                    <button class="option-btn" onclick="selectAnswer(this, false)">
+                        A) Start installing software immediately
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer(this, false)">
+                        B) Connect all cables randomly
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer(this, true)">
+                        C) Review safety protocols and gather necessary tools
+                    </button>
+                    <button class="option-btn" onclick="selectAnswer(this, false)">
+                        D) Turn on the computer first
+                    </button>
+                </div>
+
+                <div class="feedback" id="feedback">
+                    <strong>Correct!</strong> Always review safety protocols and gather necessary tools before beginning any configuration work. This ensures both safety and efficiency.
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <!-- Sidebar Navigation -->
+ <nav class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<div class="sidebar-logo">💻 CSS Hub</div>
+
+</div>
+<div class="nav-container">
+<div class="nav-item" onclick="showDashboard()">
+<div class="nav-icon">🏠</div>
+<div class="nav-label">Home</div>
+<div class="tooltip">Home</div>
+</div>
+<div class="nav-item" onclick="openLessons()">
+<div class="nav-icon">📚</div>
+<div class="nav-label">Lessons</div>
+<div class="tooltip">Lessons</div>
+</div>
+<div class="nav-item" onclick="openActivities()">
+<div class="nav-icon">❓</div>
+<div class="nav-label">User Guide</div>
+<div class="tooltip">User Guide</div>
+</div>
+</div>
+</nav>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <script src="script1.js"></script>
+    <button id="backToTopBtn" class="back-to-top" onclick="scrollToTop()" title="Go to top">
+        <span class="arrow-up">▲</span>
+    </button>
+</body>
+</html>
+
+    <script src="script1.js"></script>
+<button id="backToTopBtn" class="back-to-top" onclick="scrollToTop()" title="Go to top">
+  <span class="arrow-up">▲</span>
+</button>
+
+</div>
+</body>
+</html>

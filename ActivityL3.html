@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Printer Setup Pro</title>
+    <!-- Added jsPDF library for PDF generation -->
+    <script src="jspdf.umd.min.js"></script>
+    <style>
+       /*
+  Color Palette:
+  - Light Pastel Green (60%): #E8F5E9
+  - Soft Leafy Green (30%): #81C784
+  - Natural Medium Green (10%): #4CAF50
+  - Dark Text: #424242
+*/
+
+body {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #E8F5E9;
+    min-height: 100vh;
+    color: #424242;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.instruction-banner {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.instruction-banner h3 {
+    margin: 0 0 15px 0;
+    font-size: 1.4rem;
+    color: white;
+}
+
+.instruction-banner p {
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.learning-goals {
+    background: #2f2f2f09;
+    border-radius: 10px;
+    padding: 15px;
+    border-left: 4px solid #4CAF50;
+}
+
+.learning-goals strong {
+    color: #4CAF50;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.header {
+    background: linear-gradient(135deg, #81C784, #66BB6A);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.header p {
+    margin: 10px 0 0 0;
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.score-panel {
+    background: rgba(255,255,255,0.1);
+    padding: 10px 20px;
+    margin-top: 15px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    padding: 20px;
+}
+
+.workspace {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    border: 2px solid #e9ecef;
+}
+
+.control-panel {
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.printer-status {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.status-dot.local { background: #81C784; }
+.status-dot.shared { background: #4CAF50; }
+.status-dot.verified { background: #388E3C; }
+
+
+.network-diagram {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.step-instruction {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.clickable-item {
+    background: #F1F8E9;
+    border: 2px solid #81C784;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.clickable-item:hover {
+    background: #dcedc8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.2);
+}
+
+.clickable-item.correct {
+    border-color: #4CAF50;
+    background: #e8f5e8;
+}
+
+.clickable-item.incorrect {
+    border-color: #f44336;
+    background: #ffebee;
+    animation: shake 0.5s ease-in-out;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.error-icon {
+    font-size: 3em;
+    color: #f44336;
+    margin-bottom: 15px;
+}
+
+.fix-button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 10px;
+    transition: all 0.3s ease;
+}
+
+.fix-button:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+}
+
+.feedback {
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-weight: 500;
+}
+
+.feedback.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.feedback.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.completion-modal .modal-content {
+    max-width: 600px;
+}
+
+.badge {
+    font-size: 4em;
+    margin-bottom: 20px;
+    color: #4CAF50;
+}
+
+/* Styles for the new Instruction Modal */
+#instructionModal .modal-content {
+    max-width: 600px;
+    text-align: left;
+}
+#instructionModal h2 {
+    text-align: center;
+    color: #4CAF50;
+}
+.info-input {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+.info-input label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+.info-input input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+.modal-actions {
+    text-align: center;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+.distractor {
+    opacity: 0.9;
+}
+
+.btn-back {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    background: rgba(255, 255, 255, 0.2);
+    color: rgb(36, 35, 35);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .header h1 {
+        font-size: 1.8em;
+    }
+    
+    .score-panel {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .info-input {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .btn-back {
+        position: static;
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* NEW: Style for .btn-back on mobile */
+    .btn-back {
+        position: static;
+        display: block;
+        width: 100%; /* Full width of its container */
+        margin: 0;
+        text-align: center;
+    }
+    </style>
+</head>
+<body>
+     
+    <div class="container" style="display: none;">
+       
+        <div class="header"> 
+             <!-- BACK BUTTON: Consistent link to proto.html -->
+        <button class="btn-back" onclick="window.location.href='lesson3.html'">← Back</button>
+        <br>
+        <button class="btn-back btn-home" onclick="window.location.href='proto.html'">🏠 Back to Home</button>
+        <h1>🖨️ Network Printer Setup Pro</h1>
+            <div class="instruction-banner">
+                <h3>📋 Simulation Objective</h3>
+                <p>You are an IT technician tasked with configuring a local printer for network sharing. Your goal is to enable other computers on the network to access and print to this printer. Follow the Windows configuration steps carefully - wrong choices will cost you points!</p>
+                <div class="learning-goals">
+                    <strong>What you'll learn:</strong> Control Panel navigation • Printer properties configuration • Network sharing setup • Driver management • Troubleshooting common errors
+                </div>
+            </div>
+            <div class="score-panel">
+                <div>Score: <span id="score">100</span> points</div>
+                <div>Step: <span id="currentStep">1</span> of 8</div>
+                <div>Time: <span id="timer">00:00</span></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="workspace">
+                <div class="step-instruction" id="instruction">
+                    Step 1: Open the Control Panel and navigate to "Devices and Printers"
+                </div>
+
+                <div class="control-panel" id="controlPanel">
+                    <h3>🖥️ Control Panel</h3>
+                    <div class="clickable-item" data-action="programs">
+                        <span>📦</span> Programs and Features
+                    </div>
+                    <div class="clickable-item" data-action="devices-printers">
+                        <span>🖨️</span> Devices and Printers
+                    </div>
+                    <div class="clickable-item" data-action="network-sharing">
+                        <span>🌐</span> Network and Sharing Center
+                    </div>
+                    <div class="clickable-item" data-action="system">
+                        <span>⚙️</span> System and Security
+                    </div>
+                    <div class="clickable-item" data-action="user-accounts">
+                        <span>👤</span> User Accounts
+                    </div>
+                    <div class="clickable-item" data-action="hardware">
+                        <span>🔧</span> Hardware and Sound
+                    </div>
+                </div>
+
+                <div id="printerInterface" style="display: none;">
+                    <h3>🖨️ Printer Properties</h3>
+                    <div class="clickable-item" data-action="general-tab">
+                        <span>📄</span> General
+                    </div>
+                    <div class="clickable-item" data-action="sharing-tab">
+                        <span>🔗</span> Sharing
+                    </div>
+                    <div class="clickable-item" data-action="ports-tab">
+                        <span>🔌</span> Ports
+                    </div>
+                    <div class="clickable-item" data-action="advanced-tab">
+                        <span>⚙️</span> Advanced
+                    </div>
+                    <div class="clickable-item" data-action="color-tab">
+                        <span>🎨</span> Color Management
+                    </div>
+                    <div class="clickable-item" data-action="security-tab">
+                        <span>🔒</span> Security
+                    </div>
+                    <div class="clickable-item" data-action="device-tab">
+                        <span>📱</span> Device Settings
+                    </div>
+                </div>
+
+                <div id="sharingOptions" style="display: none;">
+                    <h3>🔗 Sharing Options</h3>
+                    <div class="clickable-item" data-action="list-directory">
+                        <span>📋</span> List in the directory
+                    </div>
+                    <div class="clickable-item" data-action="enable-sharing">
+                        <span>☑️</span> Share this printer
+                    </div>
+                    <div class="clickable-item" data-action="render-client">
+                        <span>🖥️</span> Render print jobs on client computers
+                    </div>
+                    <div class="clickable-item" data-action="share-name">
+                        <span>📝</span> Share name: <input type="text" placeholder="Enter name" style="margin-left: 10px;">
+                    </div>
+                    <div class="clickable-item" data-action="additional-drivers">
+                        <span>💾</span> Additional Drivers...
+                    </div>
+                    <div class="clickable-item" data-action="permissions">
+                        <span>🔐</span> Permissions...
+                    </div>
+                </div>
+
+                <div class="feedback" id="feedback" style="display: none;"></div>
+            </div>
+
+            <div class="printer-status">
+                <h3>📊 Printer Status</h3>
+                <div class="status-indicator">
+                    <div class="status-dot local" id="localStatus"></div>
+                    <span>Local Printer</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot" id="sharedStatus"></div>
+                    <span>Shared on Network</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot" id="verifiedStatus"></div>
+                    <span>Network Verified</span>
+                </div>
+
+                <div class="network-diagram">
+                    <h4>🌐 Network Diagram</h4>
+                    <div style="font-size: 2em; margin: 20px 0;">
+                        💻 ➡️ 🖨️
+                    </div>
+                    <div id="networkStatus">Local Connection Only</div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h4>🛠️ Tools</h4>
+                    <div style="font-size: 0.9em; color: #666;">
+                        • Network Settings<br>
+                        • Printer Properties<br>
+                        • Driver Manager<br>
+                        • Print Spooler
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Instruction Modal (New) -->
+    <div class="modal" id="instructionModal">
+        <div class="modal-content">
+            <h2>🖨️ Network Printer Setup Pro</h2>
+            <div class="info-input">
+                <div style="flex: 1;">
+                    <label for="userName">Name:</label>
+                    <input type="text" id="userName" placeholder="Enter your name">
+                </div>
+                <div style="flex: 1;">
+                    <label for="currentDate">Date:</label>
+                    <input type="text" id="currentDate">
+                </div>
+            </div>
+            <h3>📋 Instructions</h3>
+            <p>You are an IT technician tasked with configuring a local printer for network sharing. Your goal is to enable other computers on the network to access and print to this printer. Follow the Windows configuration steps carefully - wrong choices will cost you points!</p>
+            <div class="learning-goals">
+                <strong>What you'll learn:</strong> Control Panel navigation • Printer properties configuration • Network sharing setup • Driver management • Troubleshooting common errors
+            </div>
+             <div class="modal-actions">
+                <button class="fix-button" onclick="startSimulation()">Start Simulation</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal" style="display: none;">
+        <div class="modal-content">
+            <div class="error-icon">⚠️</div>
+            <h3 id="errorTitle">Configuration Error</h3>
+            <p id="errorMessage">Network discovery is turned off</p>
+            <button class="fix-button" onclick="fixError()">Enable Network Discovery</button>
+            <button class="fix-button" onclick="closeError()" style="background: #6c757d;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div class="modal completion-modal" id="completionModal" style="display: none;">
+        <div class="modal-content">
+            <div class="badge">🏆</div>
+            <h2>Congratulations!</h2>
+            <h3 id="completionTitle">Print Sharing Expert</h3>
+            <p id="completionMessage">You've successfully configured network printer sharing!</p>
+            <div id="finalStats"></div>
+            <!-- Added Save to PDF button -->
+            <button class="fix-button" onclick="generatePDF()">Save Results as PDF</button>
+            <button class="fix-button" onclick="restartSimulation()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Use jsPDF from the global window object
+        const { jsPDF } = window.jspdf;
+
+        let currentStep = 1;
+        let score = 100;
+        let errors = 0;
+        let elapsedSeconds = 0;
+        let timerInterval;
+        let userName = '';
+        let activityDate = '';
+
+         const steps = [
+            {
+                instruction: "Step 1: Navigate to the Windows Control Panel and locate the printer management section",
+                correctAction: "devices-printers",
+                interface: "controlPanel"
+            },
+            {
+                instruction: "Step 2: Access the properties of your local printer to configure sharing settings",
+                correctAction: "printer-properties",
+                interface: "devicesView"
+            },
+            {
+                instruction: "Step 3: Navigate to the appropriate tab to configure network sharing options",
+                correctAction: "sharing-tab",
+                interface: "printerInterface"
+            },
+            {
+                instruction: "Step 4: Enable network sharing for this printer device",
+                correctAction: "enable-sharing",
+                interface: "sharingOptions"
+            },
+            {
+                instruction: "Step 5: Configure the network share name for easy identification (use 'OfficePrinter')",
+                correctAction: "share-name",
+                interface: "sharingOptions"
+            },
+            {
+                instruction: "Step 6: Ensure compatibility by installing drivers for different client systems",
+                correctAction: "additional-drivers",
+                interface: "sharingOptions"
+            },
+            {
+                instruction: "Step 7: Configure network discovery settings to allow printer detection",
+                correctAction: "network-discovery",
+                interface: "networkSettings"
+            },
+            {
+                instruction: "Step 8: Verify the configuration by testing printer access from a network client",
+                correctAction: "test-print",
+                interface: "testInterface"
+            }
+        ];
+
+        const errorScenarios = [
+            {
+                step: 4,
+                title: "Network Discovery Error",
+                message: "Network discovery is turned off. Other computers won't be able to find this printer.",
+                fix: "Enable network discovery in sharing settings"
+            },
+            {
+                step: 6,
+                title: "Driver Compatibility Error",
+                message: "Additional drivers are needed for different Windows versions on the network.",
+                fix: "Install additional drivers for x64 and x86 systems"
+            },
+            {
+                step: 7,
+                title: "Access Denied Error",
+                message: "Network users don't have permission to access this printer.",
+                fix: "Configure printer permissions in security settings"
+            }
+        ];
+
+        function saveProgress() {
+            const progress = { currentStep, score, errors, elapsedSeconds, userName, activityDate };
+            localStorage.setItem('printerSimProgress', JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const savedProgress = localStorage.getItem('printerSimProgress');
+            if (savedProgress) {
+                const progress = JSON.parse(savedProgress);
+                currentStep = progress.currentStep || 1;
+                score = progress.score || 100;
+                errors = progress.errors || 0;
+                elapsedSeconds = progress.elapsedSeconds || 0;
+                userName = progress.userName || '';
+                activityDate = progress.activityDate || '';
+                
+                document.getElementById('userName').value = userName;
+                document.getElementById('currentDate').value = activityDate;
+
+                document.getElementById('score').textContent = score;
+                document.getElementById('currentStep').textContent = currentStep;
+                if (currentStep > 1 && currentStep <= steps.length) {
+                    document.getElementById('instruction').textContent = steps[currentStep - 1].instruction;
+                }
+                updatePrinterStatus(currentStep);
+                return true; // Progress was loaded
+            }
+            return false; // No progress found
+        }
+        
+        function startSimulation() {
+            userName = document.getElementById('userName').value;
+            activityDate = document.getElementById('currentDate').value;
+            if (!userName) {
+                alert("Please enter your name.");
+                return;
+            }
+            document.getElementById('instructionModal').style.display = 'none';
+            document.querySelector('.container').style.display = 'block';
+            saveProgress();
+            startTimer();
+            updateInterface();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                const minutes = Math.floor(elapsedSeconds / 60);
+                const seconds = elapsedSeconds % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                saveProgress(); // Save time every second
+            }, 1000);
+        }
+
+        function updateScore(points) {
+            score = Math.max(0, score + points);
+            document.getElementById('score').textContent = score;
+            saveProgress();
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.style.display = 'block';
+            
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 3000);
+        }
+
+        function updatePrinterStatus(step) {
+            if (step >= 4) {
+                document.getElementById('sharedStatus').className = 'status-dot shared';
+                document.getElementById('networkStatus').textContent = 'Printer Shared on Network';
+            }
+            if (step >= 8) {
+                document.getElementById('verifiedStatus').className = 'status-dot verified';
+                document.getElementById('networkStatus').textContent = 'Network Access Verified ✓';
+            }
+        }
+
+        function triggerRandomError() {
+            if (Math.random() < 0.4 && currentStep >= 4) {
+                const error = errorScenarios[Math.floor(Math.random() * errorScenarios.length)];
+                showError(error.title, error.message, error.fix);
+                return true;
+            }
+            return false;
+        }
+
+        function showError(title, message, fixText) {
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            document.querySelector('#errorModal .fix-button').textContent = fixText;
+            document.getElementById('errorModal').style.display = 'flex';
+        }
+
+        function fixError() {
+            updateScore(-10);
+            errors++;
+            showFeedback("Error resolved! Continuing with configuration...", "success");
+            closeError();
+        }
+
+        function closeError() {
+            document.getElementById('errorModal').style.display = 'none';
+        }
+
+        function nextStep() {
+            currentStep++;
+            if (currentStep <= steps.length) {
+                document.getElementById('currentStep').textContent = currentStep;
+                document.getElementById('instruction').textContent = steps[currentStep - 1].instruction;
+                updateInterface();
+                updatePrinterStatus(currentStep);
+                saveProgress();
+                triggerRandomError();
+            } else {
+                completeSimulation();
+            }
+        }
+
+        function updateInterface() {
+            document.getElementById('controlPanel').style.display = 'none';
+            document.getElementById('printerInterface').style.display = 'none';
+            document.getElementById('sharingOptions').style.display = 'none';
+
+            const stepData = steps[currentStep - 1];
+            if (!stepData) return;
+
+            if (stepData.interface === 'controlPanel') document.getElementById('controlPanel').style.display = 'block';
+            else if (stepData.interface === 'devicesView') showDevicesView();
+            else if (stepData.interface === 'printerInterface') document.getElementById('printerInterface').style.display = 'block';
+            else if (stepData.interface === 'sharingOptions') document.getElementById('sharingOptions').style.display = 'block';
+            else if (stepData.interface === 'networkSettings') showNetworkSettings();
+            else if (stepData.interface === 'testInterface') showTestInterface();
+        }
+
+        function showDevicesView() {
+            const controlPanel = document.getElementById('controlPanel');
+            controlPanel.innerHTML = `<h3>🖨️ Devices and Printers</h3><div class="clickable-item" data-action="add-printer"><span>➕</span> Add a printer</div><div class="clickable-item" data-action="printer-properties"><span>🖨️</span> HP LaserJet Pro M404 (Ready)</div><div class="clickable-item" data-action="fax-machine"><span>📠</span> Fax Machine (Offline)</div><div class="clickable-item" data-action="scanner"><span>📷</span> Canon Scanner (Ready)</div><div class="clickable-item" data-action="network-printer"><span>🌐</span> Network Printer (Disconnected)</div><div class="clickable-item" data-action="print-server"><span>🖥️</span> Print Server Properties</div>`;
+            controlPanel.style.display = 'block';
+        }
+
+        function showNetworkSettings() {
+            const controlPanel = document.getElementById('controlPanel');
+            controlPanel.innerHTML = `<h3>🌐 Network and Sharing Center</h3><div class="clickable-item" data-action="change-adapter"><span>🔧</span> Change adapter settings</div><div class="clickable-item" data-action="advanced-sharing"><span>⚙️</span> Change advanced sharing settings</div><div class="clickable-item" data-action="network-discovery"><span>🔍</span> Network discovery settings</div><div class="clickable-item" data-action="homegroup"><span>🏠</span> HomeGroup settings</div><div class="clickable-item" data-action="troubleshoot"><span>🔧</span> Troubleshoot problems</div><div class="clickable-item" data-action="internet-options"><span>🌐</span> Internet options</div>`;
+            controlPanel.style.display = 'block';
+        }
+
+        function showTestInterface() {
+            const controlPanel = document.getElementById('controlPanel');
+            controlPanel.innerHTML = `<h3>🧪 Network Computer - Testing Access</h3><div class="clickable-item" data-action="view-queue"><span>📋</span> View print queue</div><div class="clickable-item" data-action="printer-preferences"><span>⚙️</span> Printing preferences</div><div class="clickable-item" data-action="test-print"><span>📄</span> Print test page</div><div class="clickable-item" data-action="pause-printing"><span>⏸️</span> Pause printing</div><div class="clickable-item" data-action="cancel-jobs"><span>❌</span> Cancel all documents</div><div class="clickable-item" data-action="printer-status"><span>📊</span> Check printer status</div>`;
+            controlPanel.style.display = 'block';
+        }
+
+        function completeSimulation() {
+            clearInterval(timerInterval);
+            const minutes = Math.floor(elapsedSeconds / 60);
+            const seconds = elapsedSeconds % 60;
+            
+            let badge = "🏆", title = "Print Sharing Expert";
+            if (score === 100) { badge = "🥇"; title = "Perfect Configuration!"; } 
+            else if (score >= 80) { badge = "🥈"; title = "Network Specialist"; } 
+            else if (score >= 60) { badge = "🥉"; title = "Configuration Complete"; }
+
+            document.querySelector('.completion-modal .badge').textContent = badge;
+            document.getElementById('completionTitle').textContent = title;
+            document.getElementById('completionMessage').textContent = `Congratulations, ${userName}! You've successfully configured network printer sharing.`;
+            document.getElementById('finalStats').innerHTML = `<div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: left;"><strong>Performance Report for ${userName}:</strong><br>Date: ${activityDate}<br>Time: ${minutes}:${seconds.toString().padStart(2, '0')}<br>Final Score: ${score} points<br>Errors Fixed: ${errors}<br>Efficiency: ${score >= 90 ? 'Excellent' : score >= 70 ? 'Good' : 'Needs Practice'}</div>`;
+            
+            document.getElementById('completionModal').style.display = 'flex';
+            localStorage.removeItem('printerSimProgress');
+        }
+
+        function generatePDF() {
+            const doc = new jsPDF();
+            const minutes = Math.floor(elapsedSeconds / 60);
+            const seconds = elapsedSeconds % 60;
+            const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            const efficiency = score >= 90 ? 'Excellent' : score >= 70 ? 'Good' : 'Needs Practice';
+
+            doc.setFontSize(22);
+            doc.text("Simulation Results", 105, 20, null, null, "center");
+
+            doc.setFontSize(16);
+            doc.text("Lesson 3 Activity 2", 105, 30, null, null, "center");
+
+            doc.setFontSize(12);
+            doc.text(`Name: ${userName}`, 20, 50);
+            doc.text(`Date: ${activityDate}`, 20, 60);
+
+            doc.line(20, 70, 190, 70); // horizontal line
+
+            doc.setFontSize(14);
+            doc.text("Performance Report", 20, 80);
+            
+            doc.setFontSize(12);
+            doc.text(`Final Score: ${score} points`, 20, 90);
+            doc.text(`Time Taken: ${timeString}`, 20, 100);
+            doc.text(`Errors Fixed: ${errors}`, 20, 110);
+            doc.text(`Efficiency: ${efficiency}`, 20, 120);
+
+            doc.save(`Printer-Sim-Results-${userName.replace(/ /g, '_')}.pdf`);
+        }
+
+        function restartSimulation() {
+            localStorage.removeItem('printerSimProgress');
+            
+            clearInterval(timerInterval);
+            currentStep = 1;
+            score = 100;
+            errors = 0;
+            elapsedSeconds = 0;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('currentStep').textContent = currentStep;
+            document.getElementById('instruction').textContent = steps[0].instruction;
+            
+            document.getElementById('sharedStatus').className = 'status-dot';
+            document.getElementById('verifiedStatus').className = 'status-dot';
+            document.getElementById('networkStatus').textContent = 'Local Connection Only';
+            
+            document.getElementById('completionModal').style.display = 'none';
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('instructionModal').style.display = 'flex';
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.clickable-item')) {
+                const item = e.target.closest('.clickable-item');
+                const action = item.dataset.action;
+                
+                if(currentStep > steps.length) return;
+
+                const currentStepData = steps[currentStep - 1];
+                
+                document.querySelectorAll('.clickable-item').forEach(el => el.classList.remove('correct', 'incorrect'));
+                
+                if (action === currentStepData.correctAction) {
+                    item.classList.add('correct');
+                    showFeedback("Correct! Moving to next step...", "success");
+                    
+                    if (action === 'share-name') {
+                        const input = item.querySelector('input');
+                        if (input) input.value = 'OfficePrinter';
+                    }
+                    
+                    setTimeout(() => nextStep(), 1500);
+                } else {
+                    item.classList.add('incorrect');
+                    updateScore(-5);
+                    showFeedback("That's not the correct step. Try again!", "error");
+                }
+            }
+        });
+
+        window.onload = () => {
+            document.getElementById('currentDate').value = new Date().toLocaleDateString();
+            if(loadProgress()) {
+               // If progress is loaded, give the option to start or continue
+               const modal = document.getElementById('instructionModal');
+               const button = modal.querySelector('.fix-button');
+               modal.querySelector('h3').textContent = "Welcome Back!";
+               modal.querySelector('p').textContent = "It looks like you have saved progress. You can continue where you left off.";
+               button.textContent = "Continue Simulation";
+            }
+        };
+    </script>
+</body>
+</html>

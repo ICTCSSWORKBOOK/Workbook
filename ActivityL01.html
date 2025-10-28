@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OHS Computer Cleaning & Maintenance Simulation</title>
+    <script src="./html2canvas.min.js"></script>
+    <script src="./jspdf.umd.min.js"></script>
+    <style>
+       /* --- Base & Layout --- */
+:root {
+    /* Updated Green Theme Variables */
+    --color-text: #1f2937;
+    --color-bg: #E8F5E9; /* Light Pastel Green */
+    --color-primary: #4CAF50; /* Natural Medium Green */
+    --color-primary-dark: #388E3C; /* Dark Green */
+    --color-green: #4CAF50; /* Standardized Green */
+
+    /* Original Variables */
+    --color-red: #ef4444;
+    --color-gray-100: #f3f4f6;
+    --color-gray-200: #e5e7eb;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+    --color-gray-900: #111827;
+    --color-purple: #8b5cf6;
+    --color-yellow: #a16207;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    /* Updated pattern color to match the new background */
+    background-image:
+        linear-gradient(45deg, #F1F8E9 25%, transparent 25%),
+        linear-gradient(-45deg, #F1F8E9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #F1F8E9 75%),
+        linear-gradient(-45deg, transparent 75%, #F1F8E9 75%);
+    background-size: 20px 20px;
+}
+
+.simulation-container {
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    max-height: 900px;
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+header {
+    /* Changed header to a dark green */
+    background-color: var(--color-primary-dark);
+    color: white;
+    /* padding: 1rem; */ /* MODIFIED */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+    
+    /* --- MOBILE OPTIMIZATION --- */
+    flex-wrap: wrap; /* Allow wrapping */
+    padding: 0.75rem 1rem; /* Adjust padding */
+}
+
+main {
+    flex-grow: 1;
+    position: relative;
+    overflow-y: auto;
+}
+
+/* --- Phase Management --- */
+.phase-container {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    box-sizing: border-box;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.phase-hidden {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+    position: absolute;
+    top:0; left:0;
+    width: 100%;
+}
+
+.phase-content-box {
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(4px);
+    padding: 2rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+h2 { margin: 0 0 0.5rem 0; font-size: 1.875rem; font-weight: bold; }
+p { margin: 0 0 1.5rem 0; color: var(--color-gray-600); }
+
+/* --- Phase 1: Preparation --- */
+.checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: left;
+    margin: 0 auto;
+    max-width: 448px;
+}
+.checklist-item {
+    background-color: var(--color-gray-100);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+.checklist-item:hover { background-color: var(--color-gray-200); }
+.checklist-item.completed { text-decoration: line-through; color: var(--color-gray-500); }
+.checkbox {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--color-gray-400);
+    border-radius: 0.25rem;
+    flex-shrink: 0;
+}
+
+/* --- Shared Components --- */
+.button {
+    margin-top: 2rem;
+    color: white;
+    font-weight: bold;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+.button:disabled { background-color: var(--color-gray-400); cursor: not-allowed; }
+.button-proceed { background-color: var(--color-green); }
+.button-proceed:hover:not(:disabled) { background-color: #16a34a; }
+.button-restart { background-color: var(--color-primary); }
+.button-restart:hover { background-color: var(--color-primary-dark); }
+
+/* --- Phase 2: Tool Selection --- */
+#phase-2 { justify-content: space-between; }
+.workstation-container {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 2rem 0;
+}
+.workstation-desk {
+    width: 100%;
+    height: 8rem;
+    background: #a38a70;
+    border-bottom: 10px solid #826e5a;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    position: absolute;
+    bottom: 0;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+}
+.workstation {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem 4rem;
+    align-items: end;
+}
+@media (min-width: 768px) {
+    .workstation { grid-template-columns: 1fr 1fr; }
+    #keyboard-area { grid-column: span 2; }
+}
+
+.drop-target {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    position: relative;
+    border: 2px dashed transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+#monitor-area, #system-unit-area, #keyboard-area { margin-bottom: 1rem; }
+
+.tool-shelf {
+    background-color: var(--color-gray-200);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+}
+.tool {
+    width: 5rem;
+    height: 5rem;
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+}
+.tool img {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+}
+.tool .incorrect-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tool:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+.tool.selected {
+    border-color: var(--color-primary);
+    /* Changed shadow to green */
+    box-shadow: 0 0 15px 5px rgba(76, 175, 80, 0.5);
+    transform: scale(1.05);
+}
+.cleaned-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+/* --- Phase 4: Summary --- */
+.summary-list { display: flex; flex-direction: column; gap: 0.75rem; text-align: left; }
+.summary-item { display: flex; align-items: center; gap: 0.75rem; }
+
+#phase-3 img {
+    width: 120px;
+    height: 120px;
+    margin: 1.5rem 0;
+}
+
+/* --- Feedback & Modals --- */
+/* MODIFIED: Changed bottom to top for toast container */
+#toast-container { position: absolute; top: 1.25rem; right: 1.25rem; width: 20rem; z-index: 50; } 
+.feedback-toast {
+    padding: 1rem; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    color: white; font-weight: 500;
+    animation: slide-in 0.5s forwards, fade-out 0.5s 4.5s forwards;
+}
+/* MODIFIED: Changed slide-in animation to come from the top */
+@keyframes slide-in { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-in-out;
+}
+.modal-overlay.visible { opacity: 1; pointer-events: auto; }
+.modal-content {
+    background: white; padding: 2rem; border-radius: 0.75rem;
+    transform: scale(0.95); transition: transform 0.3s ease-in-out;
+    text-align: center; max-width: 24rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+.modal-overlay.visible .modal-content { transform: scale(1); }
+.modal-icon { margin: 0 auto 1rem auto; }
+
+/* --- Certificate --- */
+#certificate-to-print {
+    border: 10px solid var(--color-primary);
+    padding: 2rem;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 1.414 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9fafb;
+    text-align: center;
+    color: var(--color-gray-800);
+}
+#certificate-to-print h2 { font-size: 2.5rem; color: var(--color-primary); margin-bottom: 1rem; }
+#certificate-to-print h3 { font-size: 2rem; margin: 1rem 0; font-weight: bold; color: var(--color-gray-900); }
+#certificate-to-print p { font-size: 1.125rem; margin-bottom: 0.5rem; color: var(--color-gray-600); }
+#certificate-score-display { font-size: 3rem; font-weight: bold; color: var(--color-green); margin: 1rem 0; }
+
+/* --- Visual Elements --- */
+.hidden { display: none !important; }
+.svg-green { color: var(--color-green); }
+.svg-red { color: var(--color-red); }
+
+/* Computer Components Mockup Styles */
+.monitor-bg { background-color: #111827; width: 16rem; height: 9rem; border-radius: 0.5rem; border: 4px solid #374151; display: flex; align-items: center; justify-content: center; position: relative; margin: auto; }
+.monitor-screen { background-color: var(--color-primary); width: 95%; height: 90%; border-radius: 0.125rem; }
+.monitor-stand-neck { background-color: #374151; width: 4rem; height: 2rem; margin: -4px auto 0; }
+.monitor-stand-base { background-color: #4b5563; width: 6rem; height: 0.5rem; margin: 0 auto; border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
+.system-unit-bg { background-color: #d1d5db; width: 8rem; height: 16rem; border-radius: 0.5rem; border: 2px solid #9ca3af; margin: auto; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+.keyboard-container { display: flex; justify-content: center; align-items: end; gap: 1rem; }
+.keyboard-bg { background-color: #1f2937; width: 24rem; max-width: 100%; height: 5rem; border-radius: 0.5rem; padding: 0.5rem; display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.25rem; box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.05); }
+.keyboard-space { background-color: #4b5563; border-radius: 0.125rem; grid-column: span 10; height: 0.75rem; }
+.keyboard-key { background-color: #6b7280; border-radius: 0.125rem; height: 0.75rem; }
+.mouse-bg { background-color: #1f2937; width: 4rem; height: 5rem; border-radius: 1rem; box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.05); padding: 0.25rem; display: flex; flex-direction: column; align-items: center; }
+.mouse-wheel { height: 1rem; width: 0.25rem; background-color: #6b7280; border-radius: 9999px; margin-top: 0.75rem; }
+
+
+/* Container for the nav buttons (Mobile style) */
+.header-nav-buttons {
+    position: static;
+    width: fit-content;
+    margin: 0 auto 15px; /* Center it */
+    order: 0; /* Show before title */
+    flex-shrink: 0;
+}
+
+.btn-back.btn-home {
+    margin-top: 8px; /* Space between buttons */
+}
+
+.btn-back {
+    display: block; 
+    width: auto; /* Mobile: auto width */
+    background: rgba(255, 255, 255, 0.2); 
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    text-align: center; /* Mobile: center text */
+    flex-shrink: 0;
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+
+    /* --- MOBILE HEADER OPTIMIZATION --- */
+    #header-title {
+        font-size: 1.25rem; 
+        font-weight: bold;
+        /* On mobile, make it take full width and center it */
+        width: 100%;
+        order: 3; /* Place it last in the flex order */
+        text-align: center;
+        /* Add some top margin since it's on a new line */
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+        /* Prevent it from getting too small */
+        min-width: 0;
+    }
+
+    #score-display {
+        flex-shrink: 0; /* Ensure it doesn't shrink */
+    }
+
+    /* Apply desktop layout on larger screens */
+    @media (min-width: 640px) { /* sm breakpoint */
+        header {
+            /* Go back to no-wrap */
+            flex-wrap: nowrap;
+            padding: 1rem; /* Restore original padding */
+            position: relative; /* ADDED: Anchor for absolute positioned buttons */
+            min-height: 6.5rem; /* ADDED: Ensure header is tall enough for buttons */
+        }
+
+        #header-title {
+            /* Reset mobile styles */
+            width: auto;
+            order: 0; /* Reset order */
+            margin-top: 0;
+            margin-bottom: 0;
+            /* Add horizontal margin for spacing */
+            margin-left: 1rem;
+            margin-right: 1rem;
+            flex-grow: 1; /* Allow it to take up space */
+        }
+
+        /* --- ADDED DESKTOP OVERRIDES --- */
+        .header-nav-buttons {
+            position: absolute;
+            top: 1rem; /* Match padding */
+            left: 1rem; /* Match padding */
+            width: auto; /* Reset width */
+            margin: 0; /* Reset margin */
+        }
+    
+        .btn-back {
+            width: 100%; /* Desktop: full width of container */
+            text-align: left; /* Desktop: left align text */
+        }
+        /* --- END OF ADDED RULES --- */
+    }
+    </style>
+</head>
+<body>
+ 
+    <div class="simulation-container">
+
+        <!-- Header -->
+        <header>
+             <div class="header-nav-buttons">
+                 <button class="btn-back" onclick="window.location.href='lesson1.html'">← Back to Lesson</button>
+                 <button class="btn-back btn-home" onclick="window.location.href='proto.html'">🏠 Back to Home</button>
+             </div>
+            <h1 id="header-title">OHS Computer Cleaning Simulation</h1>
+            <div id="score-display" style="font-size: 1.125rem;">Score: <span id="score" style="font-weight: 600;">100</span></div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main>
+            
+            <!-- Phase 1: Preparation -->
+            <div id="phase-1" class="phase-container">
+                <div class="phase-content-box">
+                    <h2>Preparation Phase</h2>
+                    <p>Follow OHS standards before starting. Click each step to complete it.</p>
+                    <div id="prep-checklist" class="checklist">
+                        <div data-task="1" class="checklist-item"><div class="checkbox"></div><span>Turn off the computer</span></div>
+                        <div data-task="2" class="checklist-item"><div class="checkbox"></div><span>Unplug all cables</span></div>
+                        <div data-task="3" class="checklist-item"><div class="checkbox"></div><span>Remove jewelry</span></div>
+                        <div data-task="4" class="checklist-item"><div class="checkbox"></div><span>Wear anti-static wrist strap</span></div>
+                    </div>
+                    <button id="start-cleaning-btn" class="button" disabled>Proceed to Tool Selection</button>
+                </div>
+            </div>
+
+            <!-- Phase 2: Tool Selection -->
+            <div id="phase-2" class="phase-container phase-hidden">
+                <div style="text-align: center; flex-shrink: 0;">
+                    <h2>Tool Selection</h2>
+                    <p>Select a tool, then click on the component you want to clean.</p>
+                </div>
+                
+                <div class="workstation-container">
+                    <div class="workstation-desk"></div>
+                    <div class="workstation">
+                        <div id="monitor-area" data-component="monitor" class="drop-target">
+                            <div class="monitor-bg"><div class="monitor-screen"></div></div>
+                            <div class="monitor-stand-neck"></div><div class="monitor-stand-base"></div>
+                            <p style="margin-top: 0.5rem; font-weight: 600;">Monitor</p>
+                            <div class="cleaned-overlay hidden" id="monitor-cleaned">
+                                <svg class="svg-green" style="width: 6rem; height: 6rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <div id="system-unit-area" data-component="system-unit" class="drop-target">
+                            <div class="system-unit-bg">
+                                <div style="display:flex; flex-direction: column; gap: 0.5rem;">
+                                    <div style="width: 2rem; height: 2rem; background-color: #1f2937; border-radius: 9999px; display:flex; align-items:center; justify-content:center;"><div style="width: 0.5rem; height: 0.5rem; background-color: #60a5fa; border-radius: 9999px;"></div></div>
+                                    <div style="height: 0.25rem; background-color: #9ca3af; width: 100%; border-radius: 9999px;"></div>
+                                    <div style="height: 0.25rem; background-color: #9ca3af; width: 100%; border-radius: 9999px;"></div>
+                                </div>
+                                <div style="height: 1rem; background-color: #9ca3af; width: 75%; border-radius: 9999px; align-self: center;"></div>
+                            </div>
+                            <p style="margin-top: 0.5rem; font-weight: 600;">System Unit</p>
+                            <div class="cleaned-overlay hidden" id="system-unit-cleaned">
+                                <svg class="svg-green" style="width: 6rem; height: 6rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                        </div>
+
+                        <div id="keyboard-area" data-component="keyboard" class="drop-target">
+                            <div class="keyboard-container">
+                                <div class="keyboard-bg">
+                                    <div class="keyboard-space"></div>
+                                    <script>for(let i=0; i<40; i++) document.write('<div class="keyboard-key"></div>');</script>
+                                </div>
+                                <div class="mouse-bg"><div class="mouse-wheel"></div></div>
+                            </div>
+                            <p style="margin-top: 0.5rem; font-weight: 600;">Keyboard</p>
+                             <div class="cleaned-overlay hidden" id="keyboard-cleaned">
+                                <svg class="svg-green" style="width: 6rem; height: 6rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tool-shelf" class="tool-shelf">
+                    <div id="tool-brush" data-tool="brush" class="tool" title="Soft Brush">
+                        <img src="imagess/softbrush.jpg" alt="Soft Brush Tool">
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Brush</span>
+                    </div>
+                    <div id="tool-air" data-tool="air" class="tool" title="Compressed Air">
+                        <img src="imagess/aircom.jpg" alt="Compressed Air Tool">
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Air</span>
+                    </div>
+                    <div id="tool-cloth" data-tool="cloth" class="tool" title="Microfiber Cloth">
+                        <img src="imagess/cloth.jpg" alt="Microfiber Cloth Tool">
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Cloth</span>
+                    </div>
+                    <div id="tool-vacuum" data-tool="vacuum" class="tool" title="Vacuum (Incorrect)">
+                        <img src="imagess/vacuum.jpg" alt="Vacuum Tool">
+                       
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Vacuum</span>
+                    </div>
+                    <div id="tool-water" data-tool="water" class="tool" title="Water Spray (Incorrect)">
+                        <img src="imagess/waterspray.webp" alt="Water Spray Tool">
+                       
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Water</span>
+                    </div>
+                    <div id="tool-wipe" data-tool="wipe" class="tool" title="Wet Wipe (Incorrect)">
+                        <img src="imagess/wipes.jpg" alt="Wet Wipe Tool">
+                        <span style="font-size:0.75rem; margin-top:0.25rem;">Wet Wipes</span>
+                    </div>
+                    <div id="tool-duster" data-tool="duster" class="tool" title="Feather Duster (Incorrect)">
+                        <img src="imagess/feather duster.jpg" alt="Feather Duster Tool">
+                         <span style="font-size:0.75rem; margin-top:0.25rem;">Feather Duster</span>
+                    </div>
+    
+                     <div id="tool-screwdriver" data-tool="screwdriver" class="tool" title="Screwdriver (Incorrect)">
+                         <img src="imagess/screwdriver.jpg" alt="Screwdriver Tool">
+                         <span style="font-size:0.75rem; margin-top:0.25rem;">Driver</span>
+                     </div>
+                </div>
+            </div>
+            
+            <div id="phase-3" class="phase-container phase-hidden" style="background-color: rgba(255,255,255,0.7); backdrop-filter: blur(4px);">
+                 <h2>Cleaning in Progress</h2>
+                 <p>Following safe procedures to clean all components.</p>
+                 <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9IiMzYjgyZjYiPjxwYXRoIGQ9Ik0xMiw0YThhOCwwLDAsMSw3Ljg5LDYuN0ExLjUzLDEuNTMsMCwwLDAsMjEuMzgsMTJoMGExLjUsMS41LDAsMCwwLDEuNDgtMS43NSwxMSwxMSwwLDAsMC0yMS43MiwwQTEuNSwxLjUsMCwwLDAsMi42MiwxMmgwYTEuNTMsMS41MywwLDAsMCwxLjQ5LTEuM0E4LDgsMCwwLDEsMTIsNFoiPjxhbmltYXRlVHJhbnNmb3JtIGF0dHJpYnV0ZU5hbWU9InRyYW5zZm9ybSIgdHlwZT0icm90YXRlIiBmcm9tPSIwIDEyIDEyIiB0bz0iMzYwIDEyIDEyIiBkdXI9IjFzIiByZXBlYXRDb3VudD0iaW5kZWZpbml0ZSIvPjwvcGF0aD48L3N2Zz4=" alt="Cleaning in progress...">
+                 <div id="cleaning-tips" style="font-size: 1.25rem; font-weight: 500; color: var(--color-primary); height: 3rem;"></div>
+                 <div style="width: 100%; max-width: 32rem; background-color: var(--color-gray-200); border-radius: 9999px; height: 1rem; margin-top: 1rem;">
+                     <div id="cleaning-progress" style="background-color: var(--color-green); height: 1rem; border-radius: 9999px; width: 0%; transition: width 0.5s ease;"></div>
+                 </div>
+            </div>
+
+            <div id="phase-4" class="phase-container phase-hidden">
+                <div class="phase-content-box" style="max-width: 42rem;">
+                    <h2>Simulation Complete!</h2>
+                    <p>Here is your OHS Compliance Summary.</p>
+                    <div style="background-color: #f9fafb; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid var(--color-gray-200);">
+                        <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; text-align: left;">Post-Cleaning Checklist</h3>
+                        <ul class="summary-list">
+                            <li class="summary-item"><svg class="svg-green" style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Power disconnected before starting.</span></li>
+                            <li class="summary-item"><svg class="svg-green" style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Proper tools used for each component.</span></li>
+                            <li class="summary-item"><svg class="svg-green" style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Components cleaned safely and correctly.</span></li>
+                            <li class="summary-item"><svg class="svg-green" style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>PPE (Anti-static strap) used.</span></li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <p style="margin: 0; font-size: 1.125rem;">Final OHS Compliance Rating:</p>
+                        <p id="final-score" style="font-size: 3.75rem; font-weight: bold; color: #16a34a; margin: 0;">100</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; margin-top: 1rem;">
+                        <button id="restart-btn" class="button button-restart" style="margin-top:0;">Restart Simulation</button>
+                        <button id="download-cert-btn" class="button" style="background-color: var(--color-purple); margin-top:0;">Get Certificate</button>
+                    </div>
+                </div>
+            </div>
+            
+             <!-- Phase 5: Certificate -->
+            <div id="phase-5" class="phase-container phase-hidden">
+                <div id="certificate-to-print">
+                    <div style="border-bottom: 2px solid var(--color-gray-300); width: 100%; padding-bottom: 1rem; margin-bottom: 1rem;">
+                        <h2>Certificate of Completion</h2>
+                    </div>
+                    <p>This is to certify that</p>
+                    <h3 id="certificate-name">[Student Name]</h3>
+                    <p>has successfully completed the OHS Computer</p>
+                        <p>Cleaning Simulation with a score of</p>
+                    <p id="certificate-score-display">100</p>
+                    <p>on <span id="certificate-date">[Date]</span>.</p>
+                    <div style="border-top: 2px solid var(--color-gray-300); width: 100%; padding-top: 1rem; margin-top: auto;">
+                        <p style="margin:0;">OHS Simulation Authority</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button id="save-pdf-btn" class="button button-proceed" style="margin-top:0;">Save as PDF</button>
+                    <button id="back-to-summary-btn" class="button button-restart" style="margin-top:0;">Back</button>
+                </div>
+            </div>
+        </main>
+
+        <div id="toast-container"></div>
+        
+        <div id="modal-container" class="modal-overlay">
+            <div class="modal-content">
+                 <div id="modal-icon" class="modal-icon"></div>
+                 <h3 id="modal-title" style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;"></h3>
+                 <p id="modal-message" style="color: var(--color-gray-600); margin-bottom: 1.5rem;"></p>
+                 <button id="modal-close-btn" class="button button-restart" style="margin:0;">Got it</button>
+            </div>
+        </div>
+        
+        <div id="name-modal" class="modal-overlay">
+            <div class="modal-content">
+                 <h3>Congratulations!</h3>
+                 <p>Please enter your name for the certificate.</p>
+                 <input type="text" id="name-input" placeholder="Your Full Name" style="width: 100%; padding: 0.5rem; border-radius: 0.25rem; border: 1px solid var(--color-gray-400); margin-bottom: 1rem; box-sizing: border-box;">
+                 <button id="submit-name-btn" class="button button-proceed" style="margin:0;">Generate Certificate</button>
+            </div>
+        </div>
+
+        <div id="resume-modal" class="modal-overlay">
+            <div class="modal-content">
+                 <h3>Welcome Back!</h3>
+                 <p>We've found a saved progress. Would you like to resume where you left off?</p>
+                 <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                    <button id="resume-btn" class="button button-proceed" style="margin:0;">Resume Game</button>
+                    <button id="start-new-btn" class="button button-restart" style="margin:0; background-color: var(--color-gray-500);">Start New</button>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentPhase = 1, score = 100, prepTasksCompleted = 0, cleaningTasksCompleted = 0, selectedTool = null;
+            const totalPrepTasks = 4, totalCleaningTasks = 3;
+            
+            const correctToolMap = { 'monitor': 'cloth', 'system-unit': 'air', 'keyboard': 'brush' };
+          const incorrectToolMessages = {
+                // --- General Tool Fallbacks ---
+                'vacuum': 'Using a strong vacuum can create static electricity and damage components. Avoid it.',
+                'water': 'Never use water or liquid sprays directly on electronic parts. It can cause short circuits.',
+                'wipe': 'Wet wipes contain chemicals and moisture that can damage screens and leave residue on components.', // <-- NEW FALLBACK
+                'duster': 'Feather dusters can generate static electricity, which is dangerous for computer components. They also just move dust around instead of removing it.',
+                'screwdriver': 'A screwdriver is for opening the case, not for cleaning! Using it to scrape dirt can permanently damage components.',
+                // --- Specific Incorrect Combos ---
+                
+                // Monitor
+                'monitor_brush': 'A brush is too abrasive and will scratch the monitor screen.',
+                'monitor_air': 'Compressed air is too strong and can damage the pixels on a monitor screen.',
+                'monitor_water': 'Never spray water directly on a monitor! It can cause short circuits.',
+                'monitor_wipe': 'Never use a wet wipe on a monitor! The chemicals can strip the anti-glare coating.', // <-- NEW SPECIFIC
+                'monitor_duster': 'Using a duster on a monitor can create static and potentially scratch the screen.',
+                'monitor_screwdriver': 'You should never use a metal screwdriver on a monitor. You can scratch the screen or cause an electrical short.',
+                // System Unit
+                // ...
+                'system-unit_water': 'Spraying water inside a computer will destroy it. This is extremely dangerous.',
+                'system-unit_wipe': 'Wiping internal components with a wet wipe can cause short circuits and corrosion.', // <-- NEW SPECIFIC
+                'system-unit_duster': 'A duster will just push dust deeper into the fans and vents and can build up static. Use compressed air instead.',
+                'system-unit_screwdriver': 'This is not a cleaning tool. You risk scratching the motherboard or damaging sensitive parts if you use this to clean.',
+                // Keyboard
+                // ...
+                'keyboard_water': 'Spraying water on a keyboard is a quick way to cause a short circuit.',
+                'keyboard_wipe': 'The moisture from a wet wipe can seep under the keys and damage the keyboard\'s electronics.',
+                'keyboard_duster': 'This won\'t get the debris out from under the keys and can create static.',
+                'keyboard_screwdriver': 'This is not a cleaning tool. You risk scratching the components or using the wrong tool for the job.'
+                 // <-- NEW SPECIFIC
+            };
+
+            const scoreEl = document.getElementById('score'), finalScoreEl = document.getElementById('final-score');
+            const phases = document.querySelectorAll('.phase-container');
+            const prepChecklistItems = document.querySelectorAll('#prep-checklist .checklist-item');
+            const startCleaningBtn = document.getElementById('start-cleaning-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const tools = document.querySelectorAll('.tool');
+            const dropTargets = document.querySelectorAll('.drop-target');
+            const toastContainer = document.getElementById('toast-container');
+            
+            // Modals
+            const modal = {
+                container: document.getElementById('modal-container'),
+                icon: document.getElementById('modal-icon'),
+                title: document.getElementById('modal-title'),
+                message: document.getElementById('modal-message'),
+                closeBtn: document.getElementById('modal-close-btn'),
+            };
+            const nameModal = document.getElementById('name-modal');
+            const nameInput = document.getElementById('name-input');
+            const submitNameBtn = document.getElementById('submit-name-btn');
+            const resumeModal = document.getElementById('resume-modal');
+            const resumeBtn = document.getElementById('resume-btn');
+            const startNewBtn = document.getElementById('start-new-btn');
+
+            // Certificate elements
+            const downloadCertBtn = document.getElementById('download-cert-btn');
+            const savePdfBtn = document.getElementById('save-pdf-btn');
+            const backToSummaryBtn = document.getElementById('back-to-summary-btn');
+            const certNameEl = document.getElementById('certificate-name');
+            const certScoreEl = document.getElementById('certificate-score-display');
+            const certDateEl = document.getElementById('certificate-date');
+
+            function saveState() {
+                const completedPrepTasks = Array.from(prepChecklistItems)
+                    .filter(item => item.classList.contains('completed'))
+                    .map(item => item.dataset.task);
+
+                const cleanedComponents = Array.from(dropTargets)
+                    .filter(target => !target.querySelector('.cleaned-overlay').classList.contains('hidden'))
+                    .map(target => target.dataset.component);
+
+                const hiddenTools = Array.from(tools)
+                    .filter(tool => tool.classList.contains('hidden'))
+                    .map(tool => tool.dataset.tool);
+                
+                const state = {
+                    currentPhase,
+                    score,
+                    prepTasksCompleted,
+                    cleaningTasksCompleted,
+                    completedPrepTasks,
+                    cleanedComponents,
+                    hiddenTools,
+                };
+                localStorage.setItem('ohsSimProgress', JSON.stringify(state));
+            }
+
+            function loadState(state) {
+                currentPhase = state.currentPhase;
+                score = state.score;
+                prepTasksCompleted = state.prepTasksCompleted;
+                cleaningTasksCompleted = state.cleaningTasksCompleted;
+
+                scoreEl.textContent = score;
+                finalScoreEl.textContent = score;
+                finalScoreEl.style.color = score < 70 ? 'var(--color-red)' : '#16a34a';
+                certScoreEl.style.color = score < 70 ? 'var(--color-red)' : 'var(--color-green)';
+
+                state.completedPrepTasks.forEach(taskId => {
+                    const item = document.querySelector(`#prep-checklist .checklist-item[data-task="${taskId}"]`);
+                    if (item && !item.classList.contains('completed')) {
+                        item.classList.add('completed');
+                        item.querySelector('.checkbox').innerHTML = `<svg class="svg-green" style="width:1.5rem;height:1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    }
+                });
+                
+                if (prepTasksCompleted === totalPrepTasks) {
+                    startCleaningBtn.disabled = false;
+                    startCleaningBtn.classList.add('button-proceed');
+                }
+
+                state.cleanedComponents.forEach(componentId => {
+                    document.getElementById(`${componentId}-cleaned`).classList.remove('hidden');
+                });
+                
+                state.hiddenTools.forEach(toolId => {
+                    const tool = document.querySelector(`.tool[data-tool="${toolId}"]`);
+                    if (tool) {
+                        tool.classList.add('hidden');
+                    }
+                });
+
+                switchPhase(currentPhase, false);
+            }
+
+            function updateScore(change) {
+                score = Math.max(0, score + change);
+                scoreEl.textContent = score;
+                finalScoreEl.textContent = score;
+                finalScoreEl.style.color = score < 70 ? 'var(--color-red)' : '#16a34a';
+                certScoreEl.style.color = score < 70 ? 'var(--color-red)' : 'var(--color-green)';
+                saveState();
+            }
+
+            function switchPhase(phaseNumber, doSave = true) {
+                currentPhase = phaseNumber;
+                phases.forEach((phase, index) => {
+                    phase.classList.toggle('phase-hidden', index + 1 !== currentPhase);
+                });
+                if (doSave) {
+                    saveState();
+                }
+            }
+
+            function showToast(message, isSuccess = true) {
+                const toast = document.createElement('div');
+                toast.className = 'feedback-toast';
+                toast.style.backgroundColor = isSuccess ? 'var(--color-green)' : 'var(--color-red)';
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                setTimeout(() => toast.remove(), 5000);
+            }
+            
+            function showModal(title, message, isError = true) {
+                modal.icon.innerHTML = isError ? 
+                    `<svg class="svg-red" style="width:4rem;height:4rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` :
+                    `<svg class="svg-green" style="width:4rem;height:4rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                modal.title.textContent = title;
+                modal.message.textContent = message;
+                modal.container.classList.add('visible');
+            }
+
+            prepChecklistItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    if (!item.classList.contains('completed')) {
+                        item.classList.add('completed');
+                        item.querySelector('.checkbox').innerHTML = `<svg class="svg-green" style="width:1.5rem;height:1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                        prepTasksCompleted++;
+                        if (prepTasksCompleted === totalPrepTasks) {
+                            startCleaningBtn.disabled = false;
+                            startCleaningBtn.classList.add('button-proceed');
+                            showToast('Preparation complete! Ready for cleaning.', true);
+                        }
+                        saveState();
+                    }
+                });
+            });
+
+            startCleaningBtn.addEventListener('click', () => !startCleaningBtn.disabled && switchPhase(2));
+
+            tools.forEach(tool => {
+                tool.addEventListener('click', () => {
+                    if(tool.classList.contains('hidden')) return;
+                    tools.forEach(t => t.classList.remove('selected'));
+                    tool.classList.add('selected');
+                    selectedTool = tool.dataset.tool;
+                });
+            });
+
+            dropTargets.forEach(target => {
+                target.addEventListener('click', () => {
+                    if (!selectedTool) {
+                        showToast('Please select a tool first.', false);
+                        return;
+                    }
+                    if(target.querySelector('.cleaned-overlay.hidden') === null) return;
+
+                    const component = target.dataset.component;
+                    const toolType = selectedTool;
+                    const selectedToolEl = document.querySelector(`.tool[data-tool="${toolType}"]`);
+
+                    if (correctToolMap[component] === toolType) {
+                        target.style.boxShadow = '0 0 15px 5px rgba(34, 197, 94, 0.7)';
+                        if(selectedToolEl) {
+                           selectedToolEl.classList.add('hidden');
+                        }
+                        document.getElementById(`${component}-cleaned`).classList.remove('hidden');
+                        showToast(`Correct! The ${selectedToolEl.title} is used for the ${component}.`, true);
+                        cleaningTasksCompleted++;
+                        if (cleaningTasksCompleted === totalCleaningTasks) {
+                            setTimeout(startCleaningProcess, 1000);
+                        }
+                        saveState();
+                    } else {
+                        updateScore(-10); // this calls saveState()
+                        const comboKey = `${component}_${toolType}`;
+                        const msg = incorrectToolMessages[comboKey] || incorrectToolMessages[toolType] || 'That is not the correct tool for this component.';
+                        showModal('Incorrect Tool!', msg, true);
+                    }
+                    if(selectedToolEl) selectedToolEl.classList.remove('selected');
+                    selectedTool = null;
+                });
+            });
+
+            function startCleaningProcess() {
+                switchPhase(3);
+                const tips = [ "Using short bursts of compressed air for the system unit...", "Gently brushing debris from the keyboard...", "Wiping the monitor gently in one direction...", "Ensuring all parts are dry before reconnecting...", "Final inspection for safety..." ];
+                let currentTip = 0;
+                const interval = setInterval(() => {
+                    if (currentTip < tips.length) {
+                        document.getElementById('cleaning-tips').textContent = tips[currentTip];
+                        document.getElementById('cleaning-progress').style.width = `${((++currentTip) / tips.length) * 100}%`;
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(() => switchPhase(4), 1000);
+                    }
+                }, 1500);
+            }
+
+            restartBtn.addEventListener('click', () => {
+                localStorage.removeItem('ohsSimProgress');
+                score = 100; prepTasksCompleted = 0; cleaningTasksCompleted = 0; selectedTool = null;
+                updateScore(0);
+                prepChecklistItems.forEach(item => {
+                    item.classList.remove('completed');
+                    item.querySelector('.checkbox').innerHTML = '';
+                });
+                startCleaningBtn.disabled = true;
+                startCleaningBtn.classList.remove('button-proceed');
+                tools.forEach(tool => tool.classList.remove('hidden', 'selected'));
+                dropTargets.forEach(target => {
+                    target.style.boxShadow = 'none';
+                    document.getElementById(`${target.dataset.component}-cleaned`).classList.add('hidden');
+                });
+                switchPhase(1);
+            });
+            
+            modal.closeBtn.addEventListener('click', () => modal.container.classList.remove('visible'));
+
+            // --- Certificate Logic ---
+            downloadCertBtn.addEventListener('click', () => {
+                nameModal.classList.add('visible');
+            });
+            
+            submitNameBtn.addEventListener('click', () => {
+                const name = nameInput.value.trim();
+                if (name) {
+                    certNameEl.textContent = name;
+                    certScoreEl.textContent = score;
+                    certDateEl.textContent = new Date().toLocaleDateString('en-US', {
+                        year: 'numeric', month: 'long', day: 'numeric'
+                    });
+                    nameModal.classList.remove('visible');
+                    nameInput.value = '';
+                    switchPhase(5);
+                } else {
+                    showToast('Please enter a name.', false);
+                }
+            });
+
+            backToSummaryBtn.addEventListener('click', () => switchPhase(4));
+
+            savePdfBtn.addEventListener('click', () => {
+                const { jsPDF } = window.jspdf;
+                const certificate = document.getElementById('certificate-to-print');
+                
+                savePdfBtn.textContent = 'Downloading...';
+                savePdfBtn.disabled = true;
+
+                html2canvas(certificate, { scale: 3 }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdf = new jsPDF({
+                        orientation: 'landscape',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    pdf.save('OHS-Certificate.pdf');
+                    
+                    savePdfBtn.textContent = 'Save as PDF';
+                    savePdfBtn.disabled = false;
+                }).catch(err => {
+                    console.error("Error generating PDF:", err);
+                    showToast("Could not generate PDF.", false);
+                    savePdfBtn.textContent = 'Save as PDF';
+                    savePdfBtn.disabled = false;
+                });
+            });
+
+            // --- Load/Resume Logic ---
+            const savedProgressJSON = localStorage.getItem('ohsSimProgress');
+            if (savedProgressJSON) {
+                resumeModal.classList.add('visible');
+
+                resumeBtn.addEventListener('click', () => {
+                    const savedProgress = JSON.parse(savedProgressJSON);
+                    loadState(savedProgress);
+                    resumeModal.classList.remove('visible');
+                });
+
+                startNewBtn.addEventListener('click', () => {
+                    localStorage.removeItem('ohsSimProgress');
+                    resumeModal.classList.remove('visible');
+                    restartBtn.click(); // Programmatically click restart to reset everything
+                });
+            } else {
+                switchPhase(1, true); // Save initial state on first load
+            }
+        });
+    </script>
+</body>
+</html>

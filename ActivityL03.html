@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Folder Sharing Simulation</title>
+    <style>
+        /*
+  Color Palette:
+  - Light Pastel Green (60%): #E8F5E9
+  - Soft Leafy Green (30%): #81C784
+  - Natural Medium Green (10%): #4CAF50
+*/
+
+body {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Changed background to a solid light pastel green */
+    background: #E8F5E9;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.desktop {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    /* Changed background to a green gradient with the subtle pattern on top */
+    background: linear-gradient(135deg, #81C784, #66BB6A), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" fill="%23ffffff" opacity="0.05"/><circle cx="10" cy="10" r="1" fill="%23ffffff" opacity="0.1"/></svg>');
+}
+
+.folder {
+    position: absolute;
+    top: 100px;
+    width: 80px;
+    height: 80px;
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+#folder1 { left: 50px; }
+#folder { left: 180px; }
+#folder2 { left: 310px; }
+
+
+.folder-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 8px;
+    /* Changed folder color to soft leafy green */
+    background: #ffff08;
+    border-radius: 4px 4px 8px 8px;
+    position: relative;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.folder-icon::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 24px;
+    height: 8px;
+    /* Matching folder tab color */
+    background: #ffff08;
+    border-radius: 4px 4px 0 0;
+}
+
+.folder-label {
+    color: white;
+    font-size: 12px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+    word-wrap: break-word;
+    max-width: 80px;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.instruction-panel {
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    transform: scale(0.8) translateY(50px);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow-y: auto;
+    position: relative;
+}
+
+.modal-overlay.show .instruction-panel {
+    transform: scale(1) translateY(0);
+}
+
+.instruction-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 15px;
+    /* Changed border color to soft leafy green */
+    border-bottom: 2px solid #81C784;
+    padding-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-close-btn {
+    background: #ff5f56;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background: #ff3b30;
+}
+
+.instruction-text {
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.feedback {
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-weight: 500;
+}
+
+.feedback.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.feedback.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.celebration-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: 6000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s ease;
+}
+
+.celebration-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.celebration-content {
+    /* Changed celebration gradient to natural medium green */
+    background: linear-gradient(135deg, #4CAF50, #388E3C);
+    color: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+    transform: scale(0.7) rotateY(15deg);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.celebration-modal.show .celebration-content {
+    transform: scale(1) rotateY(0deg);
+}
+
+.celebration-emoji {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    animation: bounce 0.6s ease-in-out;
+}
+
+.celebration-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.celebration-message {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    margin-bottom: 25px;
+    opacity: 0.95;
+}
+
+.celebration-close {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 12px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.celebration-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+}
+
+.context-menu {
+    position: absolute;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 2000;
+    min-width: 150px;
+    display: none;
+}
+
+.context-menu-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.context-menu-item:hover {
+    background: #f0f0f0;
+}
+
+.context-menu-item:last-child {
+    border-bottom: none;
+}
+
+.properties-window {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 500px;
+    background: white;
+    border: 2px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 3000;
+}
+
+.window-header {
+    background: linear-gradient(to bottom, #f0f0f0, #d0d0d0);
+    padding: 8px 16px;
+    border-bottom: 1px solid #ccc;
+    font-weight: bold;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-btn {
+    background: #ff5f56;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.tabs {
+    display: flex;
+    background: #f8f8f8;
+    border-bottom: 1px solid #ccc;
+}
+
+.tab {
+    padding: 8px 16px;
+    cursor: pointer;
+    border-right: 1px solid #ccc;
+    background: #e8e8e8;
+}
+
+.tab.active {
+    background: white;
+    border-bottom: 1px solid white;
+    margin-bottom: -1px;
+}
+
+.tab-content {
+    padding: 20px;
+    height: 380px;
+    overflow-y: auto;
+}
+
+.share-button {
+    /* Changed button color to natural medium green */
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.share-button:hover {
+    /* Darker green for hover */
+    background: #388E3C;
+}
+
+.file-sharing-window {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 450px;
+    height: 400px;
+    background: white;
+    border: 2px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 4000;
+}
+
+.user-dropdown {
+    width: 200px;
+    padding: 4px;
+    margin-right: 10px;
+}
+
+.add-button {
+    /* Changed button color to natural medium green */
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.user-list {
+    margin-top: 20px;
+    border: 1px solid #ccc;
+    min-height: 100px;
+    padding: 10px;
+}
+
+.user-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.permission-dropdown {
+    padding: 4px;
+}
+
+.final-share-button {
+    /* Changed button color to natural medium green */
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.done-button {
+    background: #28a745; /* This green already fits well */
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.network-path {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: monospace;
+    margin: 10px 0;
+}
+
+.mobile-instruction { display: none; }
+.desktop-instruction { display: inline; }
+
+.btn-back {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    z-index: 10; /* Ensure it's above the desktop */
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-1px);
+}
+
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .folder {
+        top: 80px;
+        width: 100px;
+        height: 100px;
+        left: auto !important;
+        transform: none !important;
+    }
+    #folder1 { left: 10% !important; }
+    #folder { left: 50% !important; transform: translateX(-50%) !important; }
+    #folder2 { right: 10% !important; left: auto !important; }
+    .folder-icon { width: 80px !important; height: 80px !important; }
+    .folder-label { font-size: 14px !important; font-weight: 600; }
+    .instruction-panel { width: 95%; max-width: 95%; max-height: 85vh; padding: 20px; font-size: 14px; }
+    .celebration-content { padding: 30px 25px; width: 95%; }
+    .celebration-emoji { font-size: 3rem; }
+    .celebration-title { font-size: 1.5rem; }
+    .celebration-message { font-size: 1rem; }
+    .properties-window { width: 98vw; height: 85vh; max-width: 400px; max-height: 600px; top: 10%; transform: translate(-50%, 0); }
+    .file-sharing-window { width: 98vw; height: 75vh; max-width: 450px; max-height: 500px; top: 15%; transform: translate(-50%, 0); }
+    .mobile-instruction { display: inline; }
+    .desktop-instruction { display: none; }
+    .tab-content { padding: 15px; font-size: 14px; }
+    .user-dropdown { width: 100%; margin-bottom: 10px; padding: 8px; }
+    .add-button, .share-button, .final-share-button, .done-button { width: 100%; padding: 14px; font-size: 16px; margin-top: 12px; border-radius: 6px; }
+    .context-menu { min-width: 220px; font-size: 18px; }
+    .context-menu-item { padding: 16px 20px; }
+    .user-item { padding: 12px; font-size: 16px; }
+    .permission-dropdown { padding: 8px; font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+    .folder { top: 60px; width: 90px; height: 90px; }
+    #folder1 { left: 5% !important; }
+    #folder { left: 50% !important; transform: translateX(-50%) !important; }
+    #folder2 { right: 5% !important; left: auto !important; }
+    .folder-icon { width: 70px !important; height: 70px !important; }
+    .folder-label { font-size: 12px !important; max-width: 90px; }
+    .instruction-panel { width: 98%; max-width: 98%; max-height: 90vh; padding: 18px; font-size: 13px; border-radius: 12px; }
+    .instruction-title { font-size: 16px; margin-bottom: 10px; }
+    .instruction-text { line-height: 1.4; margin-bottom: 10px; }
+    .properties-window { width: 100vw; height: 90vh; top: 5%; border-radius: 8px 8px 0 0; border-left: none; border-right: none; }
+    .window-header { padding: 12px 16px; font-size: 16px; }
+    .close-btn { width: 24px; height: 24px; font-size: 14px; }
+    .tabs { font-size: 14px; }
+    .tab { padding: 12px 16px; font-size: 14px; }
+    .file-sharing-window { width: 100vw; height: 85vh; top: 10%; border-radius: 8px 8px 0 0; border-left: none; border-right: none; }
+    .add-button, .share-button, .final-share-button, .done-button { padding: 16px; font-size: 18px; margin-top: 15px; }
+    .context-menu { min-width: 250px; font-size: 20px; }
+    .context-menu-item { padding: 20px 24px; }
+    .user-item { padding: 16px; font-size: 18px; }
+    .permission-dropdown { padding: 10px; font-size: 18px; }
+    .user-dropdown { padding: 12px; font-size: 18px; }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    60% { transform: translateY(-10px); }
+}
+
+
+    </style>
+</head>
+<body>
+     <!-- BACK BUTTON: Consistent link to proto.html -->
+        <button class="btn-back" onclick="window.location.href='lesson3.html'">← Back to Lesson 3</button>
+    <div class="desktop" id="desktop">
+        <div class="folder" id="folder1">
+            <div class="folder-icon"></div>
+            <div class="folder-label">My_Documents</div>
+        </div>
+
+        <div class="folder correct-folder" id="folder">
+            <div class="folder-icon"></div>
+            <div class="folder-label">Project_Reports</div>
+        </div>
+
+        <div class="folder" id="folder2">
+            <div class="folder-icon"></div>
+            <div class="folder-label">Downloads</div>
+        </div>
+
+        <div class="context-menu" id="contextMenu">
+            <div class="context-menu-item" onclick="openFolder()">Open</div>
+            <div class="context-menu-item" onclick="openProperties()">Properties</div>
+            <div class="context-menu-item">Delete</div>
+            <div class="context-menu-item">Rename</div>
+        </div>
+
+        <div class="properties-window" id="propertiesWindow">
+            <div class="window-header">
+                Project_Reports Properties
+                <button class="close-btn" onclick="closeProperties()">×</button>
+            </div>
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('general')">General</div>
+                <div class="tab" id="sharingTab" onclick="switchTab('sharing')">Sharing</div>
+                <div class="tab" onclick="switchTab('security')">Security</div>
+            </div>
+            <div class="tab-content" id="tabContent">
+                <div id="generalContent">
+                    <h3>General Information</h3>
+                    <p><strong>Name:</strong> Project_Reports</p>
+                    <p><strong>Type:</strong> File folder</p>
+                    <p><strong>Location:</strong> C:\Users\Documents</p>
+                    <p><strong>Size:</strong> 2.5 MB (2,621,440 bytes)</p>
+                    <p><strong>Created:</strong> Monday, January 15, 2024, 9:30:00 AM</p>
+                </div>
+                <div id="sharingContent" style="display: none;">
+                    <h3>Network File and Folder Sharing</h3>
+                    <p>Share this folder with other users on your network.</p>
+                    <button class="share-button" id="shareButton" onclick="openFileSharing()">Share...</button>
+                    <div id="sharingStatus" style="margin-top: 20px; display: none;">
+                        <h4>Sharing Status</h4>
+                        <p>✅ This folder is shared</p>
+                        <div class="network-path">Network Path: \\VIRTUAL-PC\Project_Reports</div>
+                        <button class="done-button" onclick="completeSimulation()">Done</button>
+                    </div>
+                </div>
+                <div id="securityContent" style="display: none;">
+                    <h3>Security Settings</h3>
+                    <p>Manage permissions and security settings for this folder.</p>
+                    <p>Current permissions: Owner (Full Control)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="file-sharing-window" id="fileSharingWindow">
+            <div class="window-header">
+                File Sharing
+                <button class="close-btn" onclick="closeFileSharing()">×</button>
+            </div>
+            <div class="tab-content">
+                <h3>Choose people to share with</h3>
+                <p>Select users and set their permission levels:</p>
+                
+                <div style="margin: 20px 0;">
+                    <select class="user-dropdown" id="userDropdown">
+                        <option value="">Select a user...</option>
+                        <option value="Everyone">Everyone</option>
+                        <option value="Administrators">Administrators</option>
+                        <option value="Users">Users</option>
+                    </select>
+                    <button class="add-button" id="addButton" onclick="addUser()">Add</button>
+                </div>
+
+                <div class="user-list" id="userList">
+                    <p style="color: #666; font-style: italic;">No users added yet. Select a user above and click Add.</p>
+                </div>
+
+                <button class="final-share-button" id="finalShareButton" onclick="finalizeSharing()" style="display: none;">Share</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay show" id="modalOverlay">
+        <div class="instruction-panel" id="instructionPanel">
+            <div class="instruction-title">
+                <span>Network Folder Sharing Tutorial</span>
+                <button class="modal-close-btn" onclick="closeModal()" title="Close Tutorial">×</button>
+            </div>
+            <div class="instruction-text" id="instructionText">
+                <strong>What we're learning:</strong> How to share a folder so other people on your network can access it.
+                <br><br>
+                <strong>Step 1:</strong> <span class="mobile-instruction">Tap and hold</span><span class="desktop-instruction">Right-click</span> on the <strong>"Project_Reports"</strong> folder . Then click "Properties" from the menu that appears.
+                <br><br>
+                <em>💡 Tip: Look for the folder labeled "Project_Reports"  <span class="mobile-instruction">Tap and hold means press your finger on the folder for 1-2 seconds.</span><span class="desktop-instruction">Right-click means click with the right button on your mouse or trackpad.</span></em>
+            </div>
+            <div id="feedback"></div>
+        </div>
+    </div>
+
+    <div class="celebration-modal" id="celebrationModal">
+        <div class="celebration-content">
+            <div class="celebration-emoji" id="celebrationEmoji">🎉</div>
+            <div class="celebration-title" id="celebrationTitle">Excellent Work!</div>
+            <div class="celebration-message" id="celebrationMessage">You successfully completed this step!</div>
+            <button class="celebration-close" onclick="closeCelebration()">Continue Learning!</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let userAdded = false;
+        let permissionChanged = false;
+
+        // Prevent default context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // Handle folder right-click and touch for all folders
+        const folders = [document.getElementById('folder1'), document.getElementById('folder'), document.getElementById('folder2')];
+        let touchTimer;
+        
+        folders.forEach(folder => {
+            folder.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                if (folder.id === 'folder') {
+                    showContextMenu(e.pageX, e.pageY);
+                } else {
+                    showWrongFolderFeedback();
+                }
+            });
+
+            // Mobile touch support
+            folder.addEventListener('touchstart', function(e) {
+                touchTimer = setTimeout(function() {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    if (folder.id === 'folder') {
+                        showContextMenu(touch.pageX, touch.pageY);
+                    } else {
+                        showWrongFolderFeedback();
+                    }
+                }, 500); // 500ms for long press
+            });
+
+            folder.addEventListener('touchend', function(e) {
+                clearTimeout(touchTimer);
+            });
+
+            folder.addEventListener('touchmove', function(e) {
+                clearTimeout(touchTimer);
+            });
+        });
+
+        // Hide context menu on click elsewhere
+        document.addEventListener('click', function() {
+            document.getElementById('contextMenu').style.display = 'none';
+        });
+
+        function showContextMenu(x, y) {
+            const menu = document.getElementById('contextMenu');
+            menu.style.display = 'block';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+        }
+
+        function showWrongFolderFeedback() {
+            showFeedback('❌ Oops! That\'s not the right folder. Please right-click on the "Project_Reports" folder (the middle one) to continue.', 'error');
+        }
+
+        function openFolder() {
+            showFeedback('That would open the folder, but we need to click "Properties" instead to learn about sharing.', 'error');
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        function openProperties() {
+            if (currentStep === 1) {
+                document.getElementById('propertiesWindow').style.display = 'block';
+                document.getElementById('contextMenu').style.display = 'none';
+                showCelebration('🎉', 'Excellent Work!', 'You successfully opened the Properties window! Now click on the "Sharing" tab at the top.');
+                updateInstruction(2, '<strong>Step 2:</strong> <span class="mobile-instruction">Tap</span><span class="desktop-instruction">Click</span> on the "Sharing" tab at the top of the window.<br><br><em>💡 Tip: Tabs are like different pages in the same window. <span class="mobile-instruction">Tap</span><span class="desktop-instruction">Click</span> "Sharing" to see sharing options.</em><br><br><strong>🌟 You\'re doing great! Keep it up!</strong>');
+                currentStep = 2;
+            } else {
+                showFeedback('Properties opened, but follow the current step instructions.', 'error');
+            }
+        }
+
+        function closeProperties() {
+            if (currentStep < 6) {
+                showFeedback('Please complete the sharing process before closing the Properties window.', 'error');
+            } else {
+                document.getElementById('propertiesWindow').style.display = 'none';
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all content
+            document.getElementById('generalContent').style.display = 'none';
+            document.getElementById('sharingContent').style.display = 'none';
+            document.getElementById('securityContent').style.display = 'none';
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+
+            // Show selected content and activate tab
+            if (tabName === 'sharing') {
+                if (currentStep === 2) {
+                    document.getElementById('sharingContent').style.display = 'block';
+                    document.getElementById('sharingTab').classList.add('active');
+                    showCelebration('🎊', 'Fantastic!', 'You found the sharing options! Now click the blue "Share..." button to continue.');
+                    updateInstruction(3, '<strong>Step 3:</strong> <span class="mobile-instruction">Tap</span><span class="desktop-instruction">Click</span> the blue "Share..." button to start sharing your folder.<br><br><em>💡 Tip: This button will open a new window where you can choose who gets access to your folder.</em><br><br><strong>🚀 You\'re halfway there! Amazing progress!</strong>');
+                    currentStep = 3;
+                } else if (currentStep > 2) {
+                    document.getElementById('sharingContent').style.display = 'block';
+                    document.getElementById('sharingTab').classList.add('active');
+                } else {
+                    showFeedback('Let\'s follow the steps in order. First, right-click on the yellow folder below.', 'error');
+                    document.getElementById('generalContent').style.display = 'block';
+                    document.querySelector('.tab').classList.add('active');
+                }
+            } else if (tabName === 'general') {
+                document.getElementById('generalContent').style.display = 'block';
+                document.querySelector('.tab').classList.add('active');
+            } else if (tabName === 'security') {
+                document.getElementById('securityContent').style.display = 'block';
+                document.querySelectorAll('.tab')[2].classList.add('active');
+            }
+        }
+
+        function openFileSharing() {
+            if (currentStep === 3) {
+                document.getElementById('fileSharingWindow').style.display = 'block';
+                showCelebration('🎯', 'Brilliant!', 'The sharing window opened perfectly! Now choose who can access your folder.');
+                updateInstruction(4, '<strong>Step 4:</strong> Click on the dropdown menu (the box that says "Select a user...") and choose "Everyone". Then click the "Add" button.<br><br><em>💡 Tip: "Everyone" means anyone on your network can access this folder.</em><br><br><strong>💪 You\'re mastering this! Keep going!</strong>');
+                currentStep = 4;
+            } else {
+                showFeedback('Follow the current step instructions.', 'error');
+            }
+        }
+
+        function closeFileSharing() {
+            if (currentStep < 5) {
+                showFeedback('Please complete adding a user before closing this dialog.', 'error');
+            } else {
+                document.getElementById('fileSharingWindow').style.display = 'none';
+            }
+        }
+
+        function addUser() {
+            const dropdown = document.getElementById('userDropdown');
+            const selectedUser = dropdown.value;
+
+            if (currentStep === 4 && selectedUser === 'Everyone') {
+                const userList = document.getElementById('userList');
+                userList.innerHTML = `
+                    <div class="user-item">
+                        <span>👥 Everyone</span>
+                        <select class="permission-dropdown" id="everyonePermission" onchange="checkPermissionChange()">
+                            <option value="Read">Read</option>
+                            <option value="Read/Write">Read/Write</option>
+                        </select>
+                    </div>
+                `;
+                
+                document.getElementById('finalShareButton').style.display = 'block';
+                userAdded = true;
+                showCelebration('🌟', 'Outstanding!', '"Everyone" was successfully added to the list! Now let\'s give them more access.');
+                updateInstruction(5, '<strong>Step 5:</strong> Click on the dropdown next to "Everyone" and change it from "Read" to "Read/Write".<br><br><em>💡 Tip: "Read" means people can only view files. "Read/Write" means they can also add, edit, or delete files.</em><br><br><strong>🔥 You\'re almost done! One more step!</strong>');
+                currentStep = 5;
+            } else if (currentStep === 4 && selectedUser !== 'Everyone') {
+                showFeedback('Please select "Everyone" from the dropdown as instructed.', 'error');
+            } else if (selectedUser === '') {
+                showFeedback('Please select a user from the dropdown first.', 'error');
+            } else {
+                showFeedback('Follow the current step instructions.', 'error');
+            }
+        }
+
+        function checkPermissionChange() {
+            const permission = document.getElementById('everyonePermission').value;
+            if (currentStep === 5 && permission === 'Read/Write') {
+                permissionChanged = true;
+                showCelebration('🎉', 'Perfect!', 'Now everyone can read and write files! Time to finish sharing!');
+                updateInstruction(6, '<strong>Step 6:</strong> Click the blue "Share" button at the bottom to finish setting up sharing.<br><br><em>💡 Tip: This will create the shared folder and give you the network address others can use to find it.</em><br><br><strong>🏆 Final step! You\'ve got this!</strong>');
+                currentStep = 6;
+            }
+        }
+
+        function finalizeSharing() {
+            if (currentStep === 6 && userAdded && permissionChanged) {
+                document.getElementById('fileSharingWindow').style.display = 'none';
+                document.getElementById('sharingStatus').style.display = 'block';
+                document.getElementById('shareButton').style.display = 'none';
+                showCelebration('🎊', 'Awesome!', 'Your folder is now shared successfully! You can see the network address that others will use.');
+                updateInstruction(7, '<strong>Final Step:</strong> Click the green "Done" button to close the window and finish.<br><br><em>💡 Tip: The network path shown (\\\\VIRTUAL-PC\\Project_Reports) is what others type to access your shared folder.</em><br><br><strong>🎯 Almost there! Just one click to complete!</strong>');
+                currentStep = 7;
+            } else {
+                showFeedback('Please complete all previous steps first.', 'error');
+            }
+        }
+
+        function completeSimulation() {
+            if (currentStep === 7) {
+                document.getElementById('propertiesWindow').style.display = 'none';
+                showCelebration('🏆', 'INCREDIBLE! YOU\'RE A CHAMPION!', 'You did it! Your folder is now shared and ready for others to use. You\'re a networking pro! You now have the skills to share folders and collaborate with others on your network.');
+                updateInstruction(8, '🎉 <strong>CONGRATULATIONS! YOU\'RE A CHAMPION!</strong><br><br>🌟 You successfully mastered network folder sharing! Now anyone on your network can:<br>• 📁 Find your folder at \\\\VIRTUAL-PC\\Project_Reports<br>• 👀 View files in it<br>• ✏️ Add, edit, and delete files<br><br><strong>🎊 AMAZING JOB! You completed this tutorial like a true expert!</strong><br><br>🚀 <em>You now have the skills to share folders and collaborate with others on your network. Well done!</em>');
+            } else {
+                showFeedback('Please complete all previous steps first.', 'error');
+            }
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+        }
+
+        function updateInstruction(step, text) {
+            document.getElementById('instructionText').innerHTML = text;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.remove('show');
+        }
+
+        function openModal() {
+            const modal = document.getElementById('modalOverlay');
+            modal.classList.add('show');
+        }
+
+        // Close modal when clicking outside the panel
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Prevent modal from closing when clicking inside the panel
+        document.getElementById('instructionPanel').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        function showCelebration(emoji, title, message) {
+            document.getElementById('celebrationEmoji').textContent = emoji;
+            document.getElementById('celebrationTitle').textContent = title;
+            document.getElementById('celebrationMessage').textContent = message;
+            document.getElementById('celebrationModal').classList.add('show');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebrationModal').classList.remove('show');
+        }
+
+        // Close celebration modal when clicking outside
+        document.getElementById('celebrationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCelebration();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f8f13534134559',t:'MTc2MDYzMjI0MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

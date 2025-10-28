@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTP Cable Crimping Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      /* --- General & Body Styles --- */
+:root {
+    /* Updated Green Theme Variables */
+    --theme-primary-dark: #388E3C; /* Dark forest green */
+    --theme-primary-main: #4CAF50; /* Natural medium green */
+    --background-main: #E8F5E9; /* Light pastel green */
+    --theme-primary-soft: #81C784; /* Soft leafy green for accents */
+    
+    /* Original variables (some are kept for neutrality) */
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --white: #ffffff;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --red-500: #ef4444;
+    --orange-500: #f97316;
+    --orange-600: #ea580c;
+    --indigo-500: #6366f1;
+    --indigo-600: #4f46e5;
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    /* Changed background to our pastel green */
+    background-color: var(--background-main);
+    /* Changed body text color to a dark forest green */
+    color: var(--theme-primary-dark);
+    margin: 0;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.container {
+    max-width: 80rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1rem;
+}
+@media (min-width: 768px) {
+    .container { padding: 2rem; }
+}
+
+/* --- Header & Typography --- */
+header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative; /* Added for button positioning */
+    padding-top: 1rem; /* Added padding for mobile buttons */
+}
+header h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    /* Changed color to our dark green */
+    color: var(--theme-primary-dark);
+}
+header p {
+    font-size: 1.125rem;
+    /* Changed paragraph text to a slightly lighter dark green */
+    color: #4CAF50; /* Using natural medium green */
+    margin-top: 0.5rem;
+}
+h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    /* Changed heading 2 color to a dark forest green */
+    color: var(--theme-primary-dark);
+}
+h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    /* Changed heading 3 color to a dark forest green */
+    color: var(--theme-primary-dark);
+}
+
+/* --- Layout & Cards --- */
+main > .space-y-8 > *:not([hidden]) ~ *:not([hidden]) {
+    margin-top: 2rem;
+}
+.section-card {
+    background-color: var(--white);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-md);
+}
+.step-number {
+    /* Changed background to our medium green */
+    background-color: var(--theme-primary-main);
+    color: var(--white);
+    border-radius: 9999px;
+    height: 2rem;
+    width: 2rem;
+    text-align: center;
+    line-height: 2rem;
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* --- Tools Section --- */
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+@media (min-width: 768px) {
+    .tools-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.tool-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f9fafb; /* gray-50 */
+    border-radius: 0.5rem;
+}
+.tool-item img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    margin-bottom: 0.5rem;
+    background-color: #e5e7eb;
+}
+.tool-item span {
+    font-weight: 500;
+}
+
+/* --- Buttons --- */
+.btn {
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+/* Renamed to reflect the new theme */
+.btn-green-theme { background-color: var(--theme-primary-main); color: var(--white); }
+.btn-green-theme:hover { background-color: var(--theme-primary-dark); }
+
+/* Kept original classes for other colors */
+.btn-green { background-color: var(--green-500); color: var(--white); }
+.btn-green:hover { background-color: var(--green-600); }
+.btn-orange { background-color: var(--orange-500); color: var(--white); font-size: 1.125rem; padding: 0.75rem 1.5rem; }
+.btn-orange:hover { background-color: var(--orange-600); }
+.btn-indigo { background-color: var(--indigo-500); color: var(--white); }
+.btn-indigo:hover { background-color: var(--indigo-600); }
+.btn-gray { background-color: var(--gray-500); color: var(--white); }
+.btn-gray:hover { background-color: var(--gray-600); }
+.btn:disabled { background-color: var(--gray-400); cursor: not-allowed; opacity: 0.7; }
+
+/* --- Cable Type Choice --- */
+.choice-container {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.choice-card {
+    border: 2px solid var(--gray-200);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    width: 16rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+.choice-card:hover {
+    /* Changed hover to our soft green */
+    border-color: var(--theme-primary-soft);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+.choice-card svg {
+    width: 4rem;
+    height: 4rem;
+    /* Changed color to our soft green */
+    color: var(--theme-primary-soft);
+    margin: 0 auto 1rem;
+}
+.choice-card h4 {
+    font-size: 1.25rem;
+    margin: 0 0 0.5rem;
+    /* Changed choice card heading to dark forest green */
+    color: var(--theme-primary-dark);
+}
+.choice-card p {
+    /* Changed choice card paragraph to a slightly lighter dark green */
+    color: #4CAF50; /* Using natural medium green */
+    font-size: 0.875rem;
+}
+
+/* --- Interactive Step-Specific Styles --- */
+#interactive-steps > *:not([hidden]) ~ *:not([hidden]) {
+    margin-top: 1rem;
+}
+.step-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Step 1: Strip */
+#strip-animation {
+    margin-top: 1rem;
+    height: 3rem;
+    background-color: var(--gray-500);
+    border-radius: 9999px;
+    position: relative;
+    overflow: hidden;
+    display: none;
+}
+#stripped-part {
+    background-color: #d1d5db; /* gray-300 */
+    height: 100%;
+    width: 0;
+    position: absolute;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+#strip-animation .tool-head {
+    height: 100%;
+    width: 2.5rem;
+    background-color: #facc15; /* yellow-400 */
+    margin-left: -0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#strip-animation .tool-head svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--gray-700);
+}
+
+/* Step 2: Wires */
+.ends-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;
+}
+.end-container {
+    background-color: #f9fafb; /* Lighter than body background */
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+.end-container.inactive-end {
+    opacity: 0.6;
+    pointer-events: none;
+    background-color: #f3f4f6;
+}
+.end-container h4 {
+    text-align: center;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: var(--theme-primary-dark);
+}
+.wire-container {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+.wire-container p {
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    /* Changed wire container text to dark forest green */
+    color: var(--theme-primary-dark);
+}
+#wire-slots-a, #wire-slots-b, #draggable-wires {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#wire-slots-a, #wire-slots-b {
+    height: 6rem;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+#draggable-wires {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 5rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: #f9fafb;
+}
+.wire {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    touch-action: none;
+    height: 5rem;
+    width: 2rem;
+    border-radius: 0.375rem 0.375rem 0 0;
+    border: 2px solid var(--gray-400);
+}
+.wire.selected {
+    /* Changed shadow to our medium green */
+    box-shadow: 0 0 0 3px var(--theme-primary-main);
+    transform: scale(1.05);
+}
+.wire-slot {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    height: 6rem;
+    width: 2.5rem;
+    background-color: var(--gray-200);
+    border-radius: 0.5rem;
+    border: 2px dashed var(--gray-400);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.order-feedback {
+    margin-top: 0.5rem;
+    font-weight: 600;
+    min-height: 1.2em;
+}
+.feedback-correct { color: var(--green-600); }
+.feedback-incorrect { color: var(--red-500); }
+
+/* Step 3: Crimp */
+#crimp-visual {
+    margin-top: 1rem;
+    /* Changed crimp visual text to dark forest green */
+    color: var(--theme-primary-dark);
+    text-align: center;
+    display: none;
+}
+#crimp-visual svg {
+    width: 4rem;
+    height: 4rem;
+    margin-left: auto;
+    margin-right: auto;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    color: var(--green-500);
+}
+@keyframes pulse {
+    50% { opacity: .5; }
+}
+#crimp-visual p {
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+/* Step 4: Tester */
+.tester-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+#cableTester {
+    width: 16rem;
+    background-color: var(--gray-700);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+}
+#cableTester .led-bank {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+#cableTester .led-row {
+    display: flex;
+    align-items: center;
+}
+#cableTester .led {
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--gray-500);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease-in-out;
+}
+#cableTester .led-label {
+    color: var(--white);
+    font-family: monospace;
+}
+#tester-main .led { margin-right: 0.5rem; }
+#tester-remote .led { margin-left: 0.5rem; }
+
+/* --- Modal --- */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6); /* Slightly darker backdrop */
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+}
+.modal.is-open {
+    display: flex;
+}
+.modal-content {
+    background-color: var(--white);
+    border-radius: 0.75rem;
+    box-shadow: var(--shadow-2xl);
+    padding: 1.5rem; /* Padding for mobile */
+    text-align: center;
+    width: 100%;
+    max-width: 36rem; /* Slightly wider for PC */
+    max-height: 90vh; /* Prevent modal from being too tall */
+    overflow-y: auto; /* Add scroll for overflow content */
+    transform: scale(0.95);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncier transition */
+}
+.modal.is-open .modal-content {
+    transform: scale(1);
+    opacity: 1;
+}
+.modal-content svg {
+    width: 4rem; /* Slightly smaller icon */
+    height: 4rem;
+    margin: 0 auto 1rem;
+    color: var(--green-500);
+}
+.modal-content button {
+    margin-top: 1.5rem; /* More space for the button */
+}
+
+/* --- Mobile Optimizations --- */
+@media (max-width: 640px) {
+    .container {
+        padding: 0.75rem;
+    }
+    header h1 {
+        font-size: 1.75rem;
+    }
+    header p {
+        font-size: 1rem;
+    }
+    .section-card {
+        padding: 1rem;
+    }
+    #wire-slots-a, #wire-slots-b {
+        gap: 0.1rem;
+        height: auto;
+        min-height: 5.5rem;
+        flex-wrap: wrap;
+    }
+    .wire-slot {
+        height: 5rem;
+        width: 1.8rem;
+    }
+    .wire {
+        height: 4rem;
+        width: 1.4rem;
+    }
+    #cableTester {
+        width: 100%;
+        max-width: 16rem;
+    }
+}
+
+/* Adjust modal padding for larger screens */
+@media (min-width: 640px) {
+    .modal-content {
+        padding: 2.5rem;
+    }
+}
+
+/* --- NEW BUTTON STYLES --- */
+.header-nav-buttons {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    z-index: 10;
+}
+
+.btn-back {
+    display: block;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.2); 
+    color: rgb(11, 11, 11); /* Kept original black color for light background */
+    border: 1px solid rgba(0, 0, 0, 0.1); /* Darker border for light background */
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    text-align: left;
+}
+
+.btn-back.btn-home {
+    margin-top: 8px; /* Space between buttons */
+}
+
+.btn-back:hover {
+    background: rgba(0, 0, 0, 0.05); /* Light gray hover for light background */
+    border-color: rgba(0, 0, 0, 0.2);
+    transform: translateY(-1px);
+}
+
+#instructions-button {
+    position: absolute; 
+    top: 25px; 
+    right: 25px;
+    z-index: 10;
+}
+/* --- END NEW BUTTON STYLES --- */
+
+
+/* --- Utility Classes --- */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.mt-10 { margin-top: 2.5rem; }
+
+/* --- MOBILE MEDIA QUERY FOR BUTTONS --- */
+@media (max-width: 600px) {
+    .header-nav-buttons {
+        position: static;
+        width: fit-content;
+        margin: 0 auto 15px;
+    }
+    .btn-back {
+        width: auto;
+        text-align: center;
+    }
+    #instructions-button {
+        position: static;
+        display: block;
+        width: fit-content;
+        margin: 0 auto 15px;
+    }
+    header {
+        padding-top: 1rem;
+    }
+}
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container">
+        <header>
+             <!-- UPDATED BUTTON GROUP -->
+            <div class="header-nav-buttons">
+                <button class="btn-back" onclick="window.location.href='lesson2.html'">← Back to Lesson</button>
+                <button class="btn-back btn-home" onclick="window.location.href='proto.html'">🏠 Back to Home</button>
+            </div>
+             <button id="instructions-button" class="btn btn-green-theme">Instructions</button>
+             
+            <h1>DIY Network Cable: An Interactive Guide</h1>
+            <p>Learn how to make a UTP (Unshielded Twisted Pair) cable by following the steps below.</p>
+        </header>
+
+        <main>
+            <div class="space-y-8">
+                <!-- Introduction -->
+                <section class="section-card">
+                    <h2>What is a UTP Cable?</h2>
+                    <p>UTP cables are the most common type of networking cable, used to connect devices like computers, routers, and switches on a local area network (LAN). Making your own allows you to create custom lengths and is a valuable skill for any tech enthusiast!</p>
+                </section>
+
+                <!-- Tools Needed -->
+                <section class="section-card">
+                    <h2 style="margin-bottom: 1rem;">Tools & Materials</h2>
+                    <div class="tools-grid">
+                         <div class="tool-item">
+                            <img src="imagess/cable.jpg">
+                            <span>UTP Cable</span>
+                        </div>
+                        <div class="tool-item">
+                              <img src="imagess/rj45.jpeg">
+                            <span>RJ45 Connectors</span>
+                        </div>
+                        <div class="tool-item">
+                             <img src="imagess/crimping.jpg">
+                            <span>Crimping Tool</span>
+                        </div>
+                        <div class="tool-item">
+                            <img src="imagess/tester.webp">
+                            <span>Cable Tester</span>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Cable Type Choice -->
+                <section id="cable-choice-section" class="section-card">
+                    <h2>Choose Your Cable Type</h2>
+                    <div class="choice-container">
+                        <div class="choice-card" id="choice-straight-through">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            <h4>Straight-Through</h4>
+                            <p>For connecting a computer to a switch, hub, or router.</p>
+                        </div>
+                        <div class="choice-card" id="choice-crossover">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                            <h4>Crossover</h4>
+                            <p>For connecting two computers directly to each other.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Interactive Steps -->
+                <div id="interactive-steps" class="hidden">
+                    <!-- Step 1: Strip the Cable -->
+                    <div id="step-1" class="section-card">
+                        <h3><span class="step-number">1</span> Strip the Cable Jacket</h3>
+                        <p style="margin-bottom: 1rem;">Use the stripper on your crimping tool to carefully remove about 1 inch (2.5 cm) of the outer jacket. Be gentle to avoid nicking the inner wires.</p>
+                        <button id="strip-button" class="btn btn-blue">Simulate Stripping</button>
+                        <div id="strip-animation">
+                            <div id="stripped-part">
+                                 <div class="tool-head">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Arrange Wires -->
+                    <div id="step-2" class="section-card step-disabled">
+                        <h3><span class="step-number">2</span> Untwist and Arrange the Wires</h3>
+                        <p id="step-2-instructions" style="margin-bottom: 1rem;">First, arrange the wires for <strong>End A</strong>. Click a wire from the pool below, then click an empty slot to place it.</p>
+                        
+                        <div class="ends-container">
+                            <div id="end-a-container" class="end-container">
+                                <h4 id="end-a-label">End A (T-568B)</h4>
+                                <div id="wire-slots-a"></div>
+                                <button id="check-order-a-button" class="btn btn-green" disabled>Check End A</button>
+                                <p id="order-feedback-a" class="order-feedback"></p>
+                            </div>
+                            <div id="end-b-container" class="end-container inactive-end">
+                                <h4 id="end-b-label">End B (T-568B)</h4>
+                                <div id="wire-slots-b"></div>
+                                <button id="check-order-b-button" class="btn btn-green" disabled>Check End B</button>
+                                <p id="order-feedback-b" class="order-feedback"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="wire-container">
+                            <p>Wire Pool</p>
+                            <div id="draggable-wires"></div>
+                        </div>
+                    </div>
+                    
+                     <!-- Step 3: Crimp the Connector -->
+                    <div id="step-3" class="section-card step-disabled">
+                        <h3><span class="step-number">3</span> Crimp the RJ45 Connector</h3>
+                        <p style="margin-bottom: 1rem;">With both ends correctly wired, it's time to crimp. Trim the arranged wires so they are all the same length (about 1/2 inch or 1.25 cm from the jacket). Carefully slide them into the RJ45 connector, making sure they stay in order and reach the end. Then, insert the connector into your crimping tool and squeeze firmly.</p>
+                         <div class="text-center">
+                            <button id="crimp-button" class="btn btn-orange">Crimp It!</button>
+                            <div id="crimp-visual">
+                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <p>Crimped! Both ends of your cable are now ready.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Test Your Cable -->
+                    <div id="step-4" class="section-card step-disabled">
+                        <h3><span class="step-number">4</span> Test Your Cable</h3>
+                        <p style="margin-bottom: 1rem;">The moment of truth! Plug both ends of your cable into a network cable tester. The lights should illuminate in sequence from 1 to 8 on both sides, indicating a successful connection.</p>
+                        <div class="tester-container">
+                            <div id="cableTester">
+                                <div id="tester-main" class="led-bank"></div>
+                                <div id="tester-remote" class="led-bank"></div>
+                            </div>
+                            <button id="test-button" class="btn btn-indigo" style="margin-top: 1.5rem;">Run Test</button>
+                        </div>
+                    </div>
+                </div>
+
+                 <div class="text-center mt-10">
+                    <button id="restart-button" class="btn btn-gray hidden">Start Over</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructions-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0;">Activity Instructions</h2>
+            <div style="text-align: left; color: var(--gray-600); margin-bottom: 1.5rem;">
+                <p><strong>Objective:</strong> Learn how to create a UTP network cable.</p>
+                <ol style="padding-left: 20px; line-height: 1.6;">
+                    <li style="margin-bottom: 0.5rem;"><strong>Choose Cable Type:</strong> Select either 'Straight-Through' (for connecting a computer to a router) or 'Crossover' (for connecting two computers directly).</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Strip the Cable:</strong> Click the 'Simulate Stripping' button to remove the outer jacket.</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Arrange Wires:</strong> You will arrange wires for two ends (End A & End B). First, drag wires from the 'Wire Pool' to the slots for 'End A'.</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Check Your Order:</strong> Once all wires are placed in End A, click 'Check End A'. If correct, you'll proceed to arrange wires for 'End B'.</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Crimp the Connector:</strong> After both ends are correctly arranged, click the 'Crimp It!' button.</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Test Your Cable:</strong> Finally, click 'Run Test' to see if your cable works. The lights should light up in sequence.</li>
+                </ol>
+                <p>Follow the steps sequentially to complete the activity. Good luck!</p>
+            </div>
+            <button onclick="closeInstructionsModal()" class="btn btn-green-theme">Got it!</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h2>Congratulations!</h2>
+            <p style="color: var(--gray-600); margin-bottom: 1.5rem;">You've successfully learned the steps to create a UTP network cable. Great job!</p>
+            <button onclick="closeModal()" class="btn btn-green">Awesome!</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DOM Elements ---
+        const cableChoiceSection = document.getElementById('cable-choice-section');
+        const choiceStraightThrough = document.getElementById('choice-straight-through');
+        const choiceCrossover = document.getElementById('choice-crossover');
+        const interactiveSteps = document.getElementById('interactive-steps');
+        const step2Instructions = document.getElementById('step-2-instructions');
+
+        const steps = {
+            1: document.getElementById('step-1'),
+            2: document.getElementById('step-2'),
+            3: document.getElementById('step-3'),
+            4: document.getElementById('step-4'),
+        };
+
+        // Step 1
+        const stripButton = document.getElementById('strip-button');
+        const stripAnimation = document.getElementById('strip-animation');
+        const strippedPart = document.getElementById('stripped-part');
+
+        // Step 2
+        const endAContainer = document.getElementById('end-a-container');
+        const endBContainer = document.getElementById('end-b-container');
+        const endALabel = document.getElementById('end-a-label');
+        const endBLabel = document.getElementById('end-b-label');
+        const wireSlotsContainerA = document.getElementById('wire-slots-a');
+        const wireSlotsContainerB = document.getElementById('wire-slots-b');
+        const draggableWiresContainer = document.getElementById('draggable-wires');
+        const checkOrderAButton = document.getElementById('check-order-a-button');
+        const checkOrderBButton = document.getElementById('check-order-b-button');
+        const orderFeedbackA = document.getElementById('order-feedback-a');
+        const orderFeedbackB = document.getElementById('order-feedback-b');
+        
+        // Step 3
+        const crimpButton = document.getElementById('crimp-button');
+        const crimpVisual = document.getElementById('crimp-visual');
+
+        // Step 4
+        const testButton = document.getElementById('test-button');
+        const testerMain = document.getElementById('tester-main');
+        const testerRemote = document.getElementById('tester-remote');
+
+        // Modals & Global
+        const successModal = document.getElementById('success-modal');
+        const instructionsModal = document.getElementById('instructions-modal');
+        const instructionsButton = document.getElementById('instructions-button');
+        const restartButton = document.getElementById('restart-button');
+
+
+        // --- State and Config ---
+        const T568A_ORDER = ['White-Green', 'Green', 'White-Orange', 'Blue', 'White-Blue', 'Orange', 'White-Brown', 'Brown'];
+        const T568B_ORDER = ['White-Orange', 'Orange', 'White-Green', 'Blue', 'White-Blue', 'Green', 'White-Brown', 'Brown'];
+        const WIRE_COLORS = {
+            'White-Orange': ['#F97316', '#FFFFFF'], 'Orange': ['#F97316', '#F97316'],
+            'White-Green': ['#86EFAC', '#FFFFFF'], 'Blue': ['#3B82F6', '#3B82F6'],
+            'White-Blue': ['#93C5FD', '#FFFFFF'], 'Green': ['#22C55E', '#22C55E'],
+            'White-Brown': ['#8b4513', '#FFFFFF'], 'Brown': ['#8b4513', '#8b4513']
+        };
+
+        let selectedWire = null;
+        let cableType = null; // 'straight-through' or 'crossover'
+        let endAComplete = false;
+        let endBComplete = false;
+        let activeEnd = 'A';
+
+
+        // --- Event Listeners ---
+        choiceStraightThrough.addEventListener('click', () => setCableType('straight-through'));
+        choiceCrossover.addEventListener('click', () => setCableType('crossover'));
+        instructionsButton.addEventListener('click', openInstructionsModal);
+
+        function setCableType(type) {
+            cableType = type;
+            localStorage.setItem('utpCableType', type);
+            cableChoiceSection.classList.add('hidden');
+            interactiveSteps.classList.remove('hidden');
+
+            if (type === 'crossover') {
+                endALabel.textContent = 'End A (T-568A)';
+                endBLabel.textContent = 'End B (T-568B)';
+                step2Instructions.innerHTML = `For a crossover cable, one end is <strong>T-568A</strong> and the other is <strong>T-568B</strong>. Start with End A.`;
+            } else {
+                endALabel.textContent = 'End A (T-568B)';
+                endBLabel.textContent = 'End B (T-568B)';
+                 step2Instructions.innerHTML = `For a straight-through cable, both ends use the <strong>T-568B</strong> standard. Start with End A.`;
+            }
+            
+            initializeActivity();
+        }
+
+        // --- Functions ---
+        function initializeActivity() {
+            endAComplete = false;
+            endBComplete = false;
+            activeEnd = 'A';
+
+            Object.values(steps).forEach(step => step.classList.add('step-disabled'));
+            stripButton.disabled = false;
+            stripButton.style.display = 'block';
+            stripAnimation.style.display = 'none';
+            strippedPart.style.width = '0%';
+            
+            orderFeedbackA.textContent = '';
+            orderFeedbackA.className = 'order-feedback';
+            orderFeedbackB.textContent = '';
+            orderFeedbackB.className = 'order-feedback';
+
+            checkOrderAButton.disabled = true;
+            checkOrderBButton.disabled = true;
+
+            setupWireGame('A'); 
+            setupWireGame('B', true); // Setup B but keep it inactive
+
+            crimpButton.disabled = false;
+            crimpVisual.style.display = 'none';
+            testButton.disabled = false;
+            setupTester();
+            restartButton.classList.add('hidden');
+            closeModal();
+            closeInstructionsModal();
+            
+            activateStep(1, false);
+        }
+
+        function activateStep(stepNumber, doScroll = true) {
+            if (steps[stepNumber]) {
+                steps[stepNumber].classList.remove('step-disabled');
+                if(doScroll) steps[stepNumber].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        stripButton.addEventListener('click', () => {
+            stripButton.disabled = true;
+            stripAnimation.style.display = 'block';
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    stripButton.style.display = 'none';
+                    setTimeout(() => activateStep(2), 500);
+                } else {
+                    width++;
+                    strippedPart.style.width = width + '%';
+                }
+            }, 15);
+        });
+
+        function createWireElement(name) {
+            const wire = document.createElement('div');
+            wire.dataset.wireName = name;
+            wire.className = 'wire';
+            const [color1, color2] = WIRE_COLORS[name];
+            wire.style.background = (color1 !== color2) ? `linear-gradient(to right, ${color1} 50%, ${color2} 50%)` : color1;
+            wire.addEventListener('click', handlePoolWireClick);
+            return wire;
+        }
+
+        function setupWireGame(end, inactive = false) {
+             const wireSlotsContainer = end === 'A' ? wireSlotsContainerA : wireSlotsContainerB;
+             const targetContainer = end === 'A' ? endAContainer : endBContainer;
+             const order = (end === 'A' && cableType === 'crossover') ? T568A_ORDER : T568B_ORDER;
+
+             wireSlotsContainer.innerHTML = '';
+             order.forEach(() => {
+                const slot = document.createElement('div');
+                slot.className = 'wire-slot';
+                slot.dataset.end = end;
+                slot.addEventListener('click', handleSlotClick);
+                wireSlotsContainer.appendChild(slot);
+            });
+
+             if (inactive) {
+                targetContainer.classList.add('inactive-end');
+             } else {
+                targetContainer.classList.remove('inactive-end');
+                draggableWiresContainer.innerHTML = '';
+                const shuffledWires = [...order].sort(() => Math.random() - 0.5);
+                shuffledWires.forEach(wireName => {
+                    draggableWiresContainer.appendChild(createWireElement(wireName));
+                });
+             }
+        }
+        
+        function handlePoolWireClick(e) {
+            if (selectedWire) selectedWire.classList.remove('selected');
+            selectedWire = (selectedWire === e.currentTarget) ? null : e.currentTarget;
+            if (selectedWire) selectedWire.classList.add('selected');
+        }
+
+        const shakeAnimation = [
+            { transform: 'translateX(0)' }, { transform: 'translateX(-5px)' },
+            { transform: 'translateX(5px)' }, { transform: 'translateX(-5px)' },
+            { transform: 'translateX(0)' }
+        ];
+        const shakeTiming = { duration: 300, iterations: 1, easing: 'ease-in-out' };
+
+        function handleSlotClick(e) {
+            const clickedSlot = e.currentTarget;
+            if (clickedSlot.dataset.end !== activeEnd) {
+                const inactiveContainer = activeEnd === 'A' ? endBContainer : endAContainer;
+                inactiveContainer.animate(shakeAnimation, shakeTiming);
+                return;
+            }
+
+            if (clickedSlot.hasChildNodes()) {
+                const wireToMove = clickedSlot.firstChild;
+                draggableWiresContainer.appendChild(wireToMove);
+                wireToMove.addEventListener('click', handlePoolWireClick);
+            } else if (selectedWire) {
+                clickedSlot.appendChild(selectedWire);
+                selectedWire.classList.remove('selected');
+                selectedWire.removeEventListener('click', handlePoolWireClick);
+                selectedWire = null;
+            }
+            checkAllSlotsFilled(activeEnd);
+        }
+
+        function checkAllSlotsFilled(end) {
+            const wireSlotsContainer = end === 'A' ? wireSlotsContainerA : wireSlotsContainerB;
+            const checkButton = end === 'A' ? checkOrderAButton : checkOrderBButton;
+            const order = (end === 'A' && cableType === 'crossover') ? T568A_ORDER : T568B_ORDER;
+
+            const filledSlots = wireSlotsContainer.querySelectorAll('.wire').length;
+            checkButton.disabled = (filledSlots !== order.length);
+        }
+
+        function checkOrder(end) {
+            let isCorrect = true;
+            const wireSlotsContainer = end === 'A' ? wireSlotsContainerA : wireSlotsContainerB;
+            const orderFeedback = end === 'A' ? orderFeedbackA : orderFeedbackB;
+            const correctOrder = (end === 'A' && cableType === 'crossover') ? T568A_ORDER : T568B_ORDER;
+
+            const slots = wireSlotsContainer.childNodes;
+            slots.forEach((slot, index) => {
+                const wire = slot.firstChild;
+                if (!wire || wire.dataset.wireName !== correctOrder[index]) {
+                    isCorrect = false;
+                    slot.style.borderColor = 'var(--red-500)';
+                } else {
+                    slot.style.borderColor = 'var(--green-500)';
+                }
+            });
+
+            const standardName = correctOrder === T568A_ORDER ? 'T-568A' : 'T-568B';
+            orderFeedback.textContent = isCorrect ? `Perfect! That's the correct ${standardName} order.` : "Not quite right. Red slots are incorrect.";
+            orderFeedback.className = isCorrect ? 'order-feedback feedback-correct' : 'order-feedback feedback-incorrect';
+            
+            return isCorrect;
+        }
+
+        checkOrderAButton.addEventListener('click', () => {
+            if (checkOrder('A')) {
+                endAComplete = true;
+                checkOrderAButton.disabled = true;
+                endAContainer.classList.add('inactive-end');
+                activeEnd = 'B';
+                setupWireGame('B', false);
+                step2Instructions.innerHTML = `Great! Now arrange the wires for <strong>End B</strong>.`;
+            }
+        });
+
+        checkOrderBButton.addEventListener('click', () => {
+             if (checkOrder('B')) {
+                endBComplete = true;
+                checkOrderBButton.disabled = true;
+                endBContainer.classList.add('inactive-end');
+                draggableWiresContainer.innerHTML = '<p style="color: var(--theme-primary-dark);">All wires placed!</p>';
+                setTimeout(() => activateStep(3), 1000);
+            }
+        });
+        
+        crimpButton.addEventListener('click', () => {
+            crimpButton.disabled = true;
+            crimpVisual.style.display = 'block';
+            setTimeout(() => activateStep(4), 1000);
+        });
+
+        function setupTester() {
+            testerMain.innerHTML = '';
+            testerRemote.innerHTML = '';
+            for (let i = 1; i <= 8; i++) {
+                testerMain.innerHTML += `<div class="led-row"><div class="led"></div><span class="led-label">${i}</span></div>`;
+                testerRemote.innerHTML += `<div class="led-row"><span class="led-label">${i}</span><div class="led"></div></div>`;
+            }
+        }
+
+        testButton.addEventListener('click', () => {
+            testButton.disabled = true;
+            const mainLeds = testerMain.querySelectorAll('.led');
+            const remoteLeds = testerRemote.querySelectorAll('.led');
+            const crossoverMap = [2, 5, 0, 3, 4, 1, 6, 7]; // Maps main pin index to remote pin index (0-based)
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i > 0) {
+                    const prevRemoteIndex = cableType === 'crossover' ? crossoverMap[i - 1] : i - 1;
+                    mainLeds[i - 1].style.backgroundColor = 'var(--gray-600)';
+                    remoteLeds[prevRemoteIndex].style.backgroundColor = 'var(--gray-600)';
+                }
+                if (i < 8) {
+                    const remoteIndex = cableType === 'crossover' ? crossoverMap[i] : i;
+                    mainLeds[i].style.backgroundColor = 'var(--green-500)';
+                    remoteLeds[remoteIndex].style.backgroundColor = 'var(--green-500)';
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    activateStep(5);
+                    setTimeout(showSuccessModal, 500);
+                    restartButton.classList.remove('hidden');
+                }
+            }, 200);
+        });
+        
+        // --- Modal Functions ---
+        function showSuccessModal() { successModal.classList.add('is-open'); }
+        function closeModal() { successModal.classList.remove('is-open'); }
+        function openInstructionsModal() { instructionsModal.classList.add('is-open'); }
+        function closeInstructionsModal() { instructionsModal.classList.remove('is-open'); }
+
+        function restart() {
+            // Clear the saved cable type and reload the page for a clean reset.
+            localStorage.removeItem('utpCableType');
+            window.location.reload();
+        }
+        restartButton.addEventListener('click', restart);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedType = localStorage.getItem('utpCableType');
+            if (savedType) {
+                setCableType(savedType);
+            } else {
+                // If it's the first time (no type saved), show instructions
+                openInstructionsModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
